@@ -9,7 +9,6 @@ import { routerLayer } from "evlog/effect";
 
 import { ApiConfig } from "#/config";
 import { ConfigApiLive } from "#/features/config/layer";
-import { NumbersApiLiveWithServices } from "#/features/numbers/layer";
 import { AuthenticationMiddlewareLive } from "#/middleware/authentication/layer";
 import { GlobalMiddlewareLive } from "#/middleware/global/layer";
 import { AuthorizationMiddlewareLive } from "#/middleware/permission/layer";
@@ -61,7 +60,7 @@ const HealthRoutes = HttpRouter.use(
   }),
 );
 
-const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
+const ApiLive = Layer.mergeAll(ConfigApiLive).pipe(
   Layer.provideMerge(AuthorizationMiddlewareLive),
   Layer.provideMerge(AuthenticationMiddlewareLive),
   Layer.provideMerge(GlobalMiddlewareLive),

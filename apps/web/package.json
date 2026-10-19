@@ -12,8 +12,6 @@
   "devDependencies": {
     "@base-ui/react": "1.9.0",
     "@effect/atom-react": "catalog:",
-    "@fontsource-variable/geist": "5.3.1",
-    "@fontsource-variable/geist-mono": "5.3.1",
     "@reactlith-template/api": "workspace:*",
     "@reactlith-template/api-contract": "workspace:*",
     "@reactlith-template/auth": "workspace:*",
