@@ -40,9 +40,7 @@ export function getRequestLog(request: Request) {
     : undefined;
 }
 
-function getErrorData(error: Error): Record<string, unknown>;
-function getErrorData(error: unknown): unknown;
-function getErrorData(error: unknown): unknown {
+function getErrorData(error: unknown) {
   if (Predicate.isError(error)) {
     const extraData = Record.fromEntries(
       Array.filterMap(
@@ -55,15 +53,15 @@ function getErrorData(error: unknown): unknown {
     );
     return { name: error.name, message: error.message, stack: error.stack, ...extraData };
   }
-  return error ?? {};
+  return { value: error };
 }
 
-function getErrorDataWithCause(error: unknown): unknown {
+function getErrorDataWithCause(error: unknown) {
   if (Predicate.isError(error)) {
     return {
       ...getErrorData(error),
       cause: error.cause !== undefined ? getErrorData(error.cause) : undefined,
     };
   }
-  return error;
+  return getErrorData(error);
 }

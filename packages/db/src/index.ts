@@ -1,5 +1,5 @@
 import { PgClient } from "@effect/sql-pg";
-import * as PgDrizzle from "drizzle-orm/effect-postgres";
+import { makeWithDefaults as makeWithDefaultsPgDrizzle } from "drizzle-orm/effect-postgres";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Context, Effect, Layer, Redacted } from "effect";
 
@@ -15,9 +15,10 @@ export class DrizzlePostgres extends Context.Service<DrizzlePostgres>()("db/Driz
       Effect.sync(() =>
         drizzle({
           connection: Redacted.value(config.databaseUrl),
-          relations: relations,
+          relations,
         }),
       ),
+      // oxlint-disable-next-line typescript/no-unsafe-return typescript/no-unsafe-call
       (db) => Effect.promise(() => db.$client.end()),
     );
   }),
@@ -30,7 +31,7 @@ export class Database extends Context.Service<Database>()("db/Database", {
   make: Effect.gen(function* () {
     const config = yield* DBConfig;
     const pgClient = yield* PgClient.layer({ url: config.databaseUrl }).pipe(Layer.build);
-    return yield* PgDrizzle.makeWithDefaults({ relations }).pipe(Effect.provide(pgClient));
+    return yield* makeWithDefaultsPgDrizzle({ relations }).pipe(Effect.provide(pgClient));
   }),
 }) {
   static readonly layer = Layer.effect(this, this.make).pipe(Layer.provide(DBConfig.layer));

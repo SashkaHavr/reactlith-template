@@ -32,7 +32,7 @@ export class BetterAuth extends Context.Service<BetterAuth>()("auth/BetterAuth",
       },
       database: drizzleAdapter(db, {
         provider: "pg",
-        schema: schema,
+        schema,
       }),
       plugins: [
         admin({ ac, roles }),
@@ -82,5 +82,5 @@ export class BetterAuth extends Context.Service<BetterAuth>()("auth/BetterAuth",
 export type SessionType = BetterAuth["Service"]["$Infer"]["Session"];
 
 export type AuthPermissions = {
-  [K in keyof typeof ac.statements]?: (typeof ac.statements)[K][number][];
+  [K in keyof typeof ac.statements]?: Array<(typeof ac.statements)[K][number]>;
 };

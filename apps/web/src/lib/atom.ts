@@ -5,7 +5,9 @@ const writable = <A>(atom: Atom.Atom<A>) =>
   Atom.writable(atom.read, (ctx, value: A) => ctx.setSelf(value), atom.refresh);
 
 const serializable = <
+  // oxlint-disable-next-line typescript/no-explicit-any
   R extends Atom.Atom<any>,
+  // oxlint-disable-next-line typescript/no-explicit-any
   S extends Schema.ConstraintCodec<Atom.Type<R>, any>,
 >(options: {
   readonly key: string;

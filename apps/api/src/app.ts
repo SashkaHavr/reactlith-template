@@ -1,4 +1,4 @@
-import * as NodeSdk from "@effect/opentelemetry/NodeSdk";
+import { layer as otelNodeSDKLayer } from "@effect/opentelemetry/NodeSdk";
 import { NodeHttpServer } from "@effect/platform-node";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
@@ -72,7 +72,7 @@ const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
   Layer.provideMerge(GlobalMiddlewareLive),
 );
 
-const NodeSdkLive = NodeSdk.layer(() => ({
+const NodeSdkLive = otelNodeSDKLayer(() => ({
   resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "api" },
   spanProcessor: new BatchSpanProcessor(new OTLPTraceExporter()),
 }));

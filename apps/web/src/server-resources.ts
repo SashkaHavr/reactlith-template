@@ -19,7 +19,7 @@ const serverConfig = Effect.runSync(
 
 const ssrFetch: typeof fetch = async (input, init) => {
   const request = new Request(
-    input instanceof Request ? input : new URL(input, serverConfig.publicUrl),
+    typeof input === "string" ? new URL(input, serverConfig.publicUrl) : input,
     init,
   );
   const headers = new Headers(getRequest().headers);

@@ -5,7 +5,6 @@ import type { LinkProps } from "@tanstack/react-router";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import type * as React from "react";
 
 import { Spinner } from "~/components/ui/spinner";
 

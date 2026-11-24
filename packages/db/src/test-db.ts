@@ -1,7 +1,7 @@
 import { PgliteClient } from "@effect/sql-pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { dataDir } from "@electric-sql/pglite-prepopulatedfs";
-import * as PgliteDrizzle from "drizzle-orm/effect-pglite";
+import { makeWithDefaults as makeWithDefaultsPgliteDrizzle } from "drizzle-orm/effect-pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { Effect, Layer } from "effect";
 import { inject } from "vite-plus/test";
@@ -39,7 +39,7 @@ const PgliteClientLive = PgliteClient.layerFrom(
 export const DatabaseTest = Layer.effect(
   Database,
   // @ts-expect-error Test db, both use drizzle postgres
-  PgliteDrizzle.makeWithDefaults({ relations }),
+  makeWithDefaultsPgliteDrizzle({ relations }),
 ).pipe(Layer.provide(PgliteClientLive));
 
 export async function createTestDBForDump() {

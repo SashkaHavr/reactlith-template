@@ -45,7 +45,7 @@ const preserveOrUsePreviewSecret = Effect.fn(function* (
   if (!preview || (value !== null && value !== undefined && value !== "")) {
     return preserve();
   }
-  const envName = `PREVIEW_${service.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_${variable}`;
+  const envName = `PREVIEW_${service.toUpperCase().replaceAll(/[^A-Z0-9]/g, "_")}_${variable}`;
   const fallback = yield* Config.Redacted(envName).pipe(Config.withDefault(Redacted.make("")));
   return Redacted.value(fallback) || preserve();
 });
@@ -76,7 +76,7 @@ export default defineRailway(async () =>
       refName: Config.String("GITHUB_REF_NAME").pipe(Config.withDefault("")),
     });
 
-    const db = postgres("db", { region: region });
+    const db = postgres("db", { region });
     db.networking = { tcpProxies: { "5432": {} } };
 
     const web = service("web", {
@@ -127,7 +127,7 @@ export default defineRailway(async () =>
     });
 
     const drizzleGatewayVolume = volume("drizzle-gateway-volume", {
-      region: region,
+      region,
       sizeMB: STORAGE_5GB,
     });
     const drizzleGateway = service("drizzle-gateway", {
