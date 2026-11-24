@@ -8,23 +8,22 @@
     "compose": "docker compose -f docker-compose.yaml -f docker-compose.localhost.yaml up --build -d",
     "deps": "vp update -i -r --latest",
     "dev": "turbo dev --env-mode=loose",
-    "postinstall": "effect-tsgo patch --oxlint",
+    "postinstall": "effect-tsgo patch --oxlint --tsrs",
     "prepare": "vp hooks enable && if [ -f packages/intl/index.html ] && [ -d packages/intl/node_modules ]; then vpr intl#build; fi"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.63.0",
-    "@effect/vitest": "4.1.1",
-    "@x18n/cli": "0.1.13",
-    "@x18n/core": "0.1.13",
-    "turbo": "2.11.10",
-    "typescript": "7.0.2",
+    "@effect/tsgo": "0.73.4",
+    "@effect/vitest": "4.1.5",
+    "@x18n/cli": "0.1.14",
+    "@x18n/core": "0.1.14",
+    "turbo": "2.11.13",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.17.0",
+      "version": "12.23.0",
       "onFail": "download"
     }
   },

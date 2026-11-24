@@ -40,7 +40,7 @@ function resolveSession(
 }
 
 export const sessionAtom = Atom.make(() =>
-  Effect.tryPromise(async () => resolveSession(await getAuthClient().getSession())),
+  Effect.promise(async () => resolveSession(await getAuthClient().getSession())),
 ).pipe(
   AppAtom.serializable({
     key: "auth/session",
@@ -75,7 +75,7 @@ export function useSession() {
 }
 
 const signoutAtom = Atom.fn(() =>
-  Effect.tryPromise(async () => {
+  Effect.promise(async () => {
     await getAuthClient().signOut();
     await getAuthClient().getSession({ query: { disableCookieCache: true } });
   }),
@@ -95,7 +95,7 @@ export function useSignout() {
 }
 
 export const signInWithGoogleAtom = Atom.fn((googleEmulate: boolean) =>
-  Effect.tryPromise(async () => {
+  Effect.promise(async () => {
     await getAuthClient().signIn.social({
       provider: googleEmulate ? "google-emulate" : "google",
       callbackURL: window.location.href,
