@@ -15,8 +15,6 @@
     "studio": "vp exec drizzle-kit studio --host 0.0.0.0"
   },
   "devDependencies": {
-    "@effect/sql-pg": "catalog:",
-    "@effect/sql-pglite": "catalog:",
     "@electric-sql/pglite": "0.6.0",
     "@electric-sql/pglite-prepopulatedfs": "0.6.0",
     "@reactlith-template/config": "workspace:*",
@@ -26,7 +24,6 @@
     "drizzle-orm": "catalog:",
     "drizzle-seed": "catalog:",
     "effect": "catalog:",
-    "pg": "catalog:",
     "vitest": "catalog:"
   }
 }
