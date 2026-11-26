@@ -4,16 +4,16 @@ import { Readable } from "node:stream";
 import { constants, createBrotliCompress, createGzip } from "node:zlib";
 
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
-import { Option } from "effect";
+import { Option, Predicate } from "effect";
 import { Headers as HttpHeaders, HttpTraceContext } from "effect/http";
 import type { AuditableLogger } from "evlog";
 
 import { paraglideMiddleware } from "@reactlith-template/intl/server";
-import { authClient, runtime } from "~/server-resources";
-import { getRequestLog } from "~/utils/log";
+import { api, authClient, runtime } from "~/server-resources";
 
 interface RequestContext {
   log: AuditableLogger | undefined;
+  api: typeof api;
   runtime: typeof runtime;
   authClient: typeof authClient;
 }
@@ -75,7 +75,10 @@ function compressStream(request: Request, response: Response) {
 
 export default createServerEntry({
   async fetch(request) {
-    const log = getRequestLog(request);
+    const log =
+      Predicate.hasProperty("context")(request) && Predicate.hasProperty("log")(request.context)
+        ? (request.context.log as AuditableLogger)
+        : undefined;
     const requestId = request.headers.get("x-railway-request-id");
     const traceId = HttpTraceContext.fromHeaders(HttpHeaders.fromInput(request.headers)).pipe(
       Option.map((span) => span.traceId),
@@ -84,7 +87,7 @@ export default createServerEntry({
     log?.set({ requestId, traceId });
     const response = await paraglideMiddleware(request, async () =>
       handler.fetch(request, {
-        context: { runtime, log, authClient },
+        context: { runtime, log, authClient, api },
       }),
     );
     return compressStream(request, response);

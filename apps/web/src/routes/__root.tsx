@@ -13,12 +13,11 @@ import { AnchoredToastProvider, ToastProvider } from "~/components/ui/toast";
 import { sessionAtom } from "~/lib/auth";
 import type { RouterContext } from "~/lib/context";
 import { authConfigAtom } from "~/queries/config";
-import { getServerLog } from "~/utils/log";
 
 import indexCss from "../index.css?url";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  beforeLoad: async ({ context: { registry }, abortController }) => {
+  beforeLoad: async ({ context: { registry }, abortController, serverContext }) => {
     const [authConfig, session] = await Effect.runPromise(
       Effect.all(
         [
@@ -31,7 +30,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     );
 
     if (session.loggedIn) {
-      getServerLog()?.set({ user: { id: session.user.id, role: session.user.role } });
+      serverContext?.log?.set({ user: { id: session.user.id, role: session.user.role } });
     }
 
     return {

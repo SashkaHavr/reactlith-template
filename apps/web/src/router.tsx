@@ -3,14 +3,11 @@ import { createRouter } from "@tanstack/react-router";
 import { Hydration } from "effect/reactivity";
 
 import { deLocalizeUrl, localizeUrl } from "@reactlith-template/intl/runtime";
-import { setupClientLog } from "~/utils/log";
 
 import { ErrorComponent } from "./components/router-default/error-component";
 import { NotFoundComponent } from "./components/router-default/not-found-component";
 import { createRouterContext } from "./lib/context";
 import { routeTree } from "./routeTree.gen";
-
-setupClientLog();
 
 export function getRouter() {
   const routerContext = createRouterContext();
