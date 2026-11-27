@@ -4,8 +4,8 @@ import { ByteSize, Effect, Exit, Layer, Logger, Schema } from "effect";
 import { FetchHttpClient, HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { OtlpProxy, OtlpSerialization, OtlpTracer } from "effect/observability";
-import { defineEvlog, definePlugin, toLoggerConfig, toMiddlewareOptions } from "evlog";
-import { initLoggerLayer, loggerLayer, routerLayer } from "evlog/effect";
+import { defineEvlog, definePlugin, toMiddlewareOptions } from "evlog";
+import { loggerLayer, routerLayer } from "evlog/effect";
 
 import { ApiConfig } from "#/config";
 import { ConfigApiLive } from "#/features/config/layer";
@@ -22,12 +22,9 @@ import { StructuredLogger } from "@reactlith-template/services/structured-logger
 
 const config = Effect.runSync(ApiConfig.make);
 const evlogConfig = defineEvlog({
-  service: "api",
-  sampling: {
-    rates: { info: 0, warn: 0, debug: 0, error: 100 },
-    keep: [{ status: 400 }, { duration: 500 }],
+  routes: {
+    "/api/**": { service: "api" },
   },
-  redact: false,
   plugins: [
     definePlugin({
       name: "railway-request-id",
@@ -95,7 +92,6 @@ export const App = Layer.mergeAll(
   Layer.provide(AuthConfig.layer),
   Layer.provide(StructuredLogger.layer),
   Layer.provide(NodeHttpServer.layerHttpServices),
-  Layer.provide(initLoggerLayer(toLoggerConfig(evlogConfig))),
-  Layer.provide(loggerLayer()),
+  Layer.provideMerge(loggerLayer()),
   Layer.provide(Logger.layer([Logger.tracerLogger])),
 );
