@@ -1,11 +1,9 @@
-import { layer as otelNodeSDKLayer } from "@effect/opentelemetry/NodeSdk";
 import { NodeHttpServer } from "@effect/platform-node";
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { sql } from "drizzle-orm";
-import { Effect, Exit, Layer, Logger, Schema } from "effect";
-import { HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
+import { ByteSize, Effect, Exit, Layer, Logger, Schema } from "effect";
+import { FetchHttpClient, HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
+import { OtlpProxy, OtlpSerialization, OtlpTracer } from "effect/observability";
 import { defineEvlog, definePlugin, toLoggerConfig, toMiddlewareOptions } from "evlog";
 import { initLoggerLayer, loggerLayer, routerLayer } from "evlog/effect";
 
@@ -66,20 +64,30 @@ const HealthRoutes = HttpRouter.use(
   }),
 );
 
+const TraceIngestRoutes = OtlpProxy.layerFromConfig({
+  prefix: "/api/ingest",
+  signals: ["traces"],
+  maxBodySize: ByteSize.mebibytes(1),
+}).pipe(Layer.provide(FetchHttpClient.layer));
+
 const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
   Layer.provideMerge(AuthorizationMiddlewareLive),
   Layer.provideMerge(AuthenticationMiddlewareLive),
   Layer.provideMerge(GlobalMiddlewareLive),
 );
 
-const NodeSdkLive = otelNodeSDKLayer(() => ({
+const TracingLive = OtlpTracer.layerFromConfig({
   resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "api" },
-  spanProcessor: new BatchSpanProcessor(new OTLPTraceExporter()),
-}));
+}).pipe(Layer.provide(OtlpSerialization.layerProtobuf), Layer.provide(FetchHttpClient.layer));
 
-export const App = Layer.mergeAll(HttpApiBuilder.layer(Api), HealthRoutes, AuthRoutes).pipe(
+export const App = Layer.mergeAll(
+  HttpApiBuilder.layer(Api),
+  HealthRoutes,
+  AuthRoutes,
+  TraceIngestRoutes,
+).pipe(
   Layer.provide(ApiLive),
-  Layer.provideMerge(NodeSdkLive),
+  Layer.provideMerge(TracingLive),
   Layer.provide(routerLayer(toMiddlewareOptions(evlogConfig))),
   Layer.provide(Auth.layer),
   Layer.provide(Database.layer),

@@ -1,7 +1,8 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { Config, Effect, Layer, ManagedRuntime } from "effect";
-import { FetchHttpClient, HttpClient, HttpRouter } from "effect/http";
+import { FetchHttpClient, HttpRouter } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
+import { OtlpSerialization, OtlpTracer } from "effect/observability";
 import { serverFetch } from "nitro/app";
 
 import { Api } from "@reactlith-template/api-contract";
@@ -37,10 +38,12 @@ export const authClient = createAuthClient({
 export const runtime = ManagedRuntime.make(
   Layer.effect(ApiClient, HttpApiClient.make(Api, { baseUrl: serverConfig.publicUrl })).pipe(
     Layer.provideMerge(
-      FetchHttpClient.layer.pipe(
-        Layer.provide(Layer.succeed(FetchHttpClient.Fetch, ssrFetch)),
-        Layer.provide(Layer.succeed(HttpClient.TracerPropagationEnabled, false)),
-      ),
+      OtlpTracer.layerFromConfig({
+        resource: { serviceName: "web-server" },
+      }).pipe(Layer.provide(OtlpSerialization.layerJson), Layer.provide(FetchHttpClient.layer)),
+    ),
+    Layer.provideMerge(
+      FetchHttpClient.layer.pipe(Layer.provide(Layer.succeed(FetchHttpClient.Fetch, ssrFetch))),
     ),
   ),
 );

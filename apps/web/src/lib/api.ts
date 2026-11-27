@@ -1,7 +1,8 @@
 import { createIsomorphicFn, getGlobalStartContext } from "@tanstack/react-start";
 import { Context, Layer, ManagedRuntime } from "effect";
-import { FetchHttpClient, HttpClient } from "effect/http";
+import { FetchHttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
+import { OtlpSerialization, OtlpTracer } from "effect/observability";
 import { Atom } from "effect/reactivity";
 
 import { Api } from "@reactlith-template/api-contract";
@@ -16,10 +17,12 @@ function createClientRuntime() {
   return ManagedRuntime.make(
     ApiClient.layer.pipe(
       Layer.provideMerge(
-        FetchHttpClient.layer.pipe(
-          Layer.provide(Layer.succeed(HttpClient.TracerPropagationEnabled, false)),
-        ),
+        OtlpTracer.layer({
+          url: "/api/ingest/v1/traces",
+          resource: { serviceName: "web-browser" },
+        }).pipe(Layer.provide(OtlpSerialization.layerJson)),
       ),
+      Layer.provideMerge(FetchHttpClient.layer),
     ),
   );
 }

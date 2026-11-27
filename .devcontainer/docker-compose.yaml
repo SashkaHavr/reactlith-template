@@ -24,6 +24,7 @@ services:
       GOOGLE_EMULATE_INTERNAL_URL: http://emulate
       PUBLIC_URL: http://web.reactlith-template.localhost
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel:4318
+      OTEL_TRACES_EXPORTER: otlp
     depends_on:
       db:
         condition: service_healthy
