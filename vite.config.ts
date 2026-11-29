@@ -44,6 +44,7 @@ export default defineConfig({
     categories: {
       correctness: "error",
       suspicious: "error",
+      perf: "error",
     },
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
@@ -53,7 +54,6 @@ export default defineConfig({
       "func-style": ["error", "declaration", { allowArrowFunctions: true }],
       "no-process-env": "error",
       "no-shadow": "off",
-      "no-underscore-dangle": "off",
 
       "typescript/no-unsafe-type-assertion": "off",
       "typescript/no-non-null-assertion": "off",
@@ -73,6 +73,7 @@ export default defineConfig({
 
       "react/react-in-jsx-scope": "off",
       "react/rules-of-hooks": "off",
+      "react/no-array-index-key": "off",
 
       "promise/always-return": ["error", { ignoreLastCallback: true }],
 
@@ -93,6 +94,7 @@ export default defineConfig({
       "effecttsgo/unstable-api-usage": "off",
       "effecttsgo/schema-class-missing-brand": "off",
       "vitest/no-standalone-expect": "off",
+      "no-underscore-dangle": "off",
       "no-restricted-imports": [
         "error",
         {

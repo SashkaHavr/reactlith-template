@@ -15,8 +15,8 @@
     "studio": "vp exec drizzle-kit studio --host 0.0.0.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.0",
-    "@electric-sql/pglite-prepopulatedfs": "0.6.0",
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-prepopulatedfs": "0.6.1",
     "@reactlith-template/config": "workspace:*",
     "@reactlith-template/typescript-config": "workspace:*",
     "@types/node": "catalog:",

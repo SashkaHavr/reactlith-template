@@ -8,7 +8,7 @@
     "maple": "nohup bash -c 'maple start --reset --host 0.0.0.0 --offline &' > ~/maple.log 2>&1 < /dev/null",
     "db-studio": "nohup bash -c 'vpr db#studio &' > ~/db-studio.log 2>&1 < /dev/null",
     "opencode": "opencode service set hostname 0.0.0.0 && opencode service set port 4096 && opencode service start",
-    "effect-reference": "tag='effect@4.1.0'; path='references/effect'; mkdir -p references && if [ ! -d $path/.git ]; then git clone --branch $tag --single-branch https://github.com/Effect-TS/effect $path; else git -C $path fetch origin tag $tag && git -C $path switch --detach $tag; fi"
+    "effect-reference": "tag='effect@4.1.7'; path='references/effect'; mkdir -p references && if [ ! -d $path/.git ]; then git clone --branch $tag --single-branch https://github.com/Effect-TS/effect $path; else git -C $path fetch origin tag $tag && git -C $path switch --detach $tag; fi"
   },
   "remoteUser": "vp",
   "otherPortsAttributes": {
