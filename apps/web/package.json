@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
+    "dev": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 OTEL_TRACES_EXPORTER=otlp vp dev",
     "build": "vp build",
-    "component": "vpx shadcn@latest add",
-    "start": "NODE_ENV=production node dist/server/index.mjs"
+    "preview": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 OTEL_TRACES_EXPORTER=otlp vp preview",
+    "component": "vpx shadcn@latest add"
   },
   "devDependencies": {
     "@base-ui/react": "1.9.0",

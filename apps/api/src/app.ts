@@ -5,7 +5,7 @@ import { FetchHttpClient, HttpEffect, HttpRouter, HttpServerResponse } from "eff
 import { HttpApiBuilder } from "effect/http-api";
 import { OtlpProxy, OtlpSerialization, OtlpTracer } from "effect/observability";
 import { defineEvlog, definePlugin, toMiddlewareOptions } from "evlog";
-import { loggerLayer, routerLayer } from "evlog/effect";
+import { routerLayer } from "evlog/effect";
 
 import { ApiConfig } from "#/config";
 import { ConfigApiLive } from "#/features/config/layer";
@@ -92,6 +92,5 @@ export const App = Layer.mergeAll(
   Layer.provide(AuthConfig.layer),
   Layer.provide(StructuredLogger.layer),
   Layer.provide(NodeHttpServer.layerHttpServices),
-  Layer.provideMerge(loggerLayer()),
   Layer.provide(Logger.layer([Logger.tracerLogger])),
 );

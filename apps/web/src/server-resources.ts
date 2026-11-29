@@ -43,7 +43,9 @@ export const runtime = ManagedRuntime.make(
       }).pipe(Layer.provide(OtlpSerialization.layerJson), Layer.provide(FetchHttpClient.layer)),
     ),
     Layer.provideMerge(
-      FetchHttpClient.layer.pipe(Layer.provide(Layer.succeed(FetchHttpClient.Fetch, ssrFetch))),
+      Layer.fresh(FetchHttpClient.layer).pipe(
+        Layer.provide(Layer.succeed(FetchHttpClient.Fetch, ssrFetch)),
+      ),
     ),
   ),
 );

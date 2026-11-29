@@ -10,6 +10,8 @@ COPY --from=build-extensions /app/proxy-links.vsix /extensions/proxy-links/
 
 ENV pnpm_config_store_dir=/home/vp/.local/share/pnpm/store
 
+RUN curl -fsSL https://maple.dev/cli/install | sh
+
 WORKDIR /home/vp/reactlith-template
 COPY --chown=vp:vp package.json ./
 RUN vp env install
