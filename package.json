@@ -8,6 +8,7 @@
     "compose": "docker compose -f docker-compose.yaml -f docker-compose.localhost.yaml up --build -d",
     "deps": "vp update -i -r --latest",
     "dev": "turbo dev --env-mode=loose",
+    "preview": "turbo preview --env-mode=loose",
     "postinstall": "effect-tsgo patch --oxlint --tsrs",
     "prepare": "vp hooks enable && if [ -f packages/intl/index.html ] && [ -d packages/intl/node_modules ]; then vpr intl#build; fi"
   },
