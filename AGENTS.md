@@ -1,6 +1,11 @@
 - Always use `vp` as package manager and `vpr` task runner.
-- Always run `vp check --fix` after making any changes or `vp check` for review. Run `vp test` or scoped `vp test <filter>` if needed. Run `vp exec x18n check` if editing translations. NEVER RUN ANY OTHER CHECK COMMANDS.
-- Never run `vp dev`.
-- NEVER UPDATE LINT AND FORMAT RULES UNLESS EXPLICITLY REQUESTED.
-- When working with Effect code, ALWAYS consult ./references/effect for modern APIs and best practices.
-- NEVER WRITE UNIT TESTS UNLESS EXPLICITLY REQUESTED.
+- Commands:
+
+```sh
+vp check --fix # Format + Lint + Typecheck
+vp test # Vitest
+vp exec x18n check # Validation of translation files
+```
+
+- When working with Effect code, ALWAYS read the installed sources in root or workspace-local `node_modules/effect/src/` and `node_modules/@effect/*/src/`, following symlinks as needed.
+- Never create new unit test files unless explicitly requested.

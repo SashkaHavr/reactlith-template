@@ -40,5 +40,4 @@ const form = useAppForm({
 - The project includes the React Compiler, so you don't need to use `useMemo` or `useCallback`.
 - Use messages from `@reactlith-template/intl/messages` for all user-facing text. Add or update every locale in `packages/intl/messages/*.json`; never edit the generated files in `packages/intl/src`.
 - When creating subroutes, always create a `src/routes/<route>/` folder. Use `src/routes/<route>/index.tsx` for the index route and `src/routes/<route>/route.tsx` for the layout.
-- Perform access checks and redirects in a route's `beforeLoad`, not in component effects.
 - Use TanStack Router's `Link`, `useNavigate`, or the shared `LinkButton` for internal navigation instead of raw anchors or `window.location`.
