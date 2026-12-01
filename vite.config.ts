@@ -5,13 +5,15 @@ import effectNative from "@effect/tsgo/oxlint-presets/effect-native.json" with {
 import effectRecommended from "@effect/tsgo/oxlint-presets/recommended.json" with { type: "json" };
 import { defineConfig, defaultExclude } from "vite-plus";
 
+const ignore = ["**/*.gen.ts", "**/generated/", "**/dist/", "**/cache/"];
+
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
   fmt: {
     $schema: "./node_modules/oxfmt/configuration_schema.json",
-    ignorePatterns: ["**/*.gen.ts", "**/generated/auth-schema.ts", "**/dist"],
+    ignorePatterns: [...ignore],
     sortImports: { internalPattern: ["@reactlith-template", "~/"] },
     sortTailwindcss: { stylesheet: "./apps/web/src/index.css" },
   },
@@ -39,7 +41,7 @@ export default defineConfig({
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    ignorePatterns: [...cloudflare.ignorePatterns, "**/generated/**", "*.gen.ts", "*.js"],
+    ignorePatterns: [...cloudflare.ignorePatterns, ...ignore],
     plugins: ["effecttsgo"],
     categories: {
       correctness: "error",
@@ -80,7 +82,7 @@ export default defineConfig({
       "unicorn/filename-case": [
         "error",
         {
-          ignore: ["^*.gen.ts", String.raw`\$.*tsx$`],
+          ignore: [String.raw`\.gen\.ts$`, String.raw`\$.*\.tsx$`],
         },
       ],
 
