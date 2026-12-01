@@ -1,0 +1,21 @@
+{
+  "name": "@reactlith-template/stack",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*.ts"
+  },
+  "scripts": {
+    "dev": "alchemy dev",
+    "plan": "alchemy plan",
+    "deploy": "alchemy deploy"
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@reactlith-template/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "alchemy": "catalog:",
+    "effect": "catalog:"
+  }
+}

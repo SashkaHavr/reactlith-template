@@ -72,6 +72,10 @@ export default defineConfig({
       "import/no-named-as-default-member": "off",
       "import/no-named-as-default": "off",
       "import/namespace": ["error", { allowComputed: true }],
+      "import/no-namespace": [
+        "error",
+        { ignore: ["alchemy", "@alchemy.run/*", "drizzle-orm/postgres/effect"] },
+      ],
 
       "react/react-in-jsx-scope": "off",
       "react/rules-of-hooks": "off",

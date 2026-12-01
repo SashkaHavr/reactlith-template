@@ -174,3 +174,4 @@ yarn-error.*
 references/
 .vitest/
 .pnpm-store/
+.alchemy/

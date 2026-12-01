@@ -1,8 +1,6 @@
 import { drizzle } from "drizzle-orm/postgres";
-import {
-  makeWithDefaults as makeWithDefaultsPgDrizzle,
-  DrizzlePostgresClient,
-} from "drizzle-orm/postgres/effect";
+import * as PostgresDrizzle from "drizzle-orm/postgres/effect";
+import { DrizzlePostgresClient } from "drizzle-orm/postgres/effect";
 import { Context, Effect, Layer } from "effect";
 
 import { DBConfig } from "@reactlith-template/config/db";
@@ -29,7 +27,7 @@ export class DrizzlePostgres extends Context.Service<DrizzlePostgres>()("db/Driz
 }
 
 export class Database extends Context.Service<Database>()("db/Database", {
-  make: makeWithDefaultsPgDrizzle({ relations }),
+  make: PostgresDrizzle.makeWithDefaults({ relations }),
 }) {
   static readonly layer = Layer.effect(this, this.make).pipe(
     Layer.provide(DrizzlePostgresClientLive),

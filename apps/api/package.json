@@ -6,6 +6,7 @@
     "#/*": "./src/*.ts"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
     "@effect/platform-node": "catalog:",
     "@reactlith-template/api-contract": "workspace:*",
     "@reactlith-template/auth": "workspace:*",
@@ -14,9 +15,9 @@
     "@reactlith-template/services": "workspace:*",
     "@reactlith-template/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "alchemy": "catalog:",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
-    "evlog": "catalog:",
-    "vite-plus": "catalog:"
+    "evlog": "catalog:"
   }
 }
