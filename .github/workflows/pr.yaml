@@ -35,7 +35,7 @@ jobs:
       - uses: voidzero-dev/setup-vp@v1.22.0
         with:
           run-install: false
-      - run: vp install --frozen-lockfile --filter db --filter railway
+      - run: vp install --frozen-lockfile --filter 'db...' --filter 'railway...'
       - run: vp add -g @railway/cli@5
       - run: railway link --project "$RAILWAY_PROJECT_ID" --environment "$RAILWAY_DEFAULT_ENVIRONMENT"
       - name: Ensure preview environment exists

@@ -1,7 +1,7 @@
-import { useDbClient, useLiveSuspenseQuery } from "@tanstack/react-db";
+import { useAtomSet, useAtomSuspense } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Schema } from "effect";
-import { ArrowRightIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { Effect, Schema } from "effect";
+import { AtomRegistry } from "effect/reactivity";
 import { useState } from "react";
 
 import { NumberValue } from "@reactlith-template/api-contract/features/numbers";
@@ -15,7 +15,7 @@ import {
   FormSubmitButton,
   useAppForm,
 } from "~/components/form";
-import { Button, LinkButton } from "~/components/ui/button";
+import { Button } from "~/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -27,14 +27,16 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import { useSession, useSignout } from "~/lib/auth";
-import {
-  getAllNumbersQuery,
-  numbersCollectionOptions,
-  useAddNumber,
-  useDeleteAllNumbers,
-} from "~/queries/numbers";
+import { allNumbersAtom, addNumberAtom, deleteAllNumbersAtom } from "~/queries/numbers";
+
+import { NumberRow } from "./-/number-row";
 
 export const Route = createFileRoute("/_layout/numbers/")({
+  loader: async ({ context: { registry }, abortController }) => {
+    await Effect.runPromise(AtomRegistry.getResult(registry, allNumbersAtom), {
+      signal: abortController.signal,
+    });
+  },
   component: RouteComponent,
 });
 
@@ -50,17 +52,16 @@ const CustomNumberFormSchema = Schema.toStandardSchemaV1(
 function RouteComponent() {
   const [customNumberDialogOpen, setCustomNumberDialogOpen] = useState(false);
   const session = useSession();
-  const dbClient = useDbClient();
-  const numbersCollection = dbClient.collection(numbersCollectionOptions);
-  const numbers = useLiveSuspenseQuery({ query: getAllNumbersQuery(dbClient) });
-  const addNumber = useAddNumber();
-  const deleteAllNumbers = useDeleteAllNumbers();
+  const numbers = useAtomSuspense(allNumbersAtom).value;
+  const addNumber = useAtomSet(addNumberAtom);
+  const addNumberAsync = useAtomSet(addNumberAtom, { mode: "promise" });
+  const deleteAllNumbers = useAtomSet(deleteAllNumbersAtom);
   const signout = useSignout();
   const customNumberForm = useAppForm({
     defaultValues: { number: "" },
     validators: { onSubmit: CustomNumberFormSchema },
     onSubmit: async ({ value, formApi }) => {
-      await addNumber(Schema.decodeSync(CustomNumberFormSchema)(value));
+      await addNumberAsync(Schema.decodeSync(CustomNumberFormSchema)(value));
       setCustomNumberDialogOpen(false);
       formApi.reset();
     },
@@ -72,14 +73,14 @@ function RouteComponent() {
         <p>
           {m.example_user()}: {session.user.email}
         </p>
-        <Button variant="outline" onClick={() => signout.mutate()}>
+        <Button variant="outline" onClick={() => void signout()}>
           {m.example_logout()}
         </Button>
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         <Button
           variant="outline"
-          onClick={() => void addNumber({ number: Math.floor(Math.random() * 100) })}
+          onClick={() => addNumber({ number: Math.floor(Math.random() * 100) })}
         >
           {m.example_addNumber()}
         </Button>
@@ -113,8 +114,12 @@ function RouteComponent() {
                   </customNumberForm.AppField>
                 </DialogPanel>
                 <DialogFooter>
-                  <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-                  <FormSubmitButton>{m.example_submit()}</FormSubmitButton>
+                  <DialogClose render={<Button variant="ghost" />}>
+                    {m.example_cancel()}
+                  </DialogClose>
+                  <fieldset className="contents">
+                    <FormSubmitButton>{m.example_submit()}</FormSubmitButton>
+                  </fieldset>
                 </DialogFooter>
               </FormForm>
             </customNumberForm.AppForm>
@@ -133,37 +138,8 @@ function RouteComponent() {
         </Button>
       </div>
       <div className="flex flex-col gap-2">
-        {numbers.data.map((number) => (
-          <div key={number.id} className="flex items-center gap-2">
-            <p className="min-w-8 flex-1 text-xl font-bold">{number.number}</p>
-            <Button
-              size="icon"
-              variant="outline"
-              onClick={() =>
-                numbersCollection.update(
-                  number.id,
-                  (draft) => (draft.number = Math.floor(Math.random() * 100)),
-                )
-              }
-            >
-              <PencilIcon />
-            </Button>
-            <Button
-              size="icon"
-              variant="destructive-outline"
-              onClick={() => numbersCollection.delete(number.id)}
-            >
-              <Trash2Icon />
-            </Button>
-            <LinkButton
-              params={{ numberId: number.id }}
-              size="icon"
-              to="/numbers/$numberId"
-              variant="outline"
-            >
-              <ArrowRightIcon />
-            </LinkButton>
-          </div>
+        {numbers.numbers.map((number) => (
+          <NumberRow key={number.id} number={number} />
         ))}
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { Effect, Layer } from "effect";
+import { HttpServerRequest } from "effect/http";
 
 import { CurrentUser } from "@reactlith-template/api-contract/context";
 import {
@@ -19,7 +20,8 @@ export const AuthenticationMiddlewareLive = Layer.effect(
 
     return AuthenticationMiddleware.of((effect) =>
       Effect.gen(function* () {
-        const session = yield* auth.getSession();
+        const request = yield* HttpServerRequest.HttpServerRequest;
+        const session = yield* auth.getSession(request.headers);
         if (!session) {
           return yield* NotAuthenticated.make();
         }

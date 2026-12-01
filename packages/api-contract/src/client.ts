@@ -27,20 +27,3 @@ export type ApiInput = {
     >;
   };
 };
-
-export type ApiOutput = {
-  [Group in ApiGroup]: {
-    [Endpoint in ApiEndpoint<Group>]: HttpApiEndpoint.SuccessWithIdentifier<
-      Extract<ApiEndpointByIdentifier<Group, Endpoint>, HttpApiEndpoint.Constraint>,
-      Extract<Endpoint, string>
-    >;
-  };
-};
-
-export type ApiErrors = {
-  [Group in ApiGroup]: {
-    [Endpoint in ApiEndpoint<Group>]: HttpApiEndpoint.Errors<
-      ApiEndpointByIdentifier<Group, Endpoint>
-    >;
-  };
-};

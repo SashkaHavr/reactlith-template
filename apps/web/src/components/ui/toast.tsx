@@ -21,15 +21,15 @@ const TOAST_ICONS = {
 
 type SwipeDirection = "up" | "down" | "left" | "right";
 
-type ToastData = {
+interface ToastData {
   rootProps?: Omit<
     React.ComponentProps<typeof Toast.Root>,
     "children" | "className" | "swipeDirection" | "toast"
   >;
   tooltipStyle?: boolean;
-};
+}
 
-function getSwipeDirection(position: ToastPosition): SwipeDirection[] {
+function getSwipeDirection(position: ToastPosition): Array<SwipeDirection> {
   const verticalDirection: SwipeDirection = position.startsWith("top") ? "up" : "down";
 
   if (position.includes("center")) {

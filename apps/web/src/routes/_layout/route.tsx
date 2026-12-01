@@ -1,9 +1,6 @@
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useHydrated, useRouter } from "@tanstack/react-router";
-import { cn } from "cn";
-import { Effect } from "effect";
 import { MoonIcon, SunIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { m } from "@reactlith-template/intl/messages";
 import { getLocale, isLocale, localizeUrl, setLocale } from "@reactlith-template/intl/runtime";
@@ -11,17 +8,8 @@ import type { Locale } from "@reactlith-template/intl/runtime";
 import { useSetTheme, useTheme } from "~/components/theme";
 import { Button } from "~/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "~/components/ui/select";
-import { getApiClient } from "~/lib/api";
-
-const healthReadyQueryOptions = queryOptions({
-  queryKey: ["health"],
-  queryFn: async () => await Effect.runPromise(getApiClient().config.healthReady()),
-});
 
 export const Route = createFileRoute("/_layout")({
-  loader: async ({ context: { queryClient } }) => {
-    await queryClient.query({ ...healthReadyQueryOptions, staleTime: "static" });
-  },
   component: RouteComponent,
 });
 
@@ -93,13 +81,16 @@ function LocaleSwitcher() {
 const initialNow = Date.now();
 
 function RouteComponent() {
-  const health = useSuspenseQuery(healthReadyQueryOptions);
   const hydrated = useHydrated();
   const [now, setNow] = useState(initialNow);
-  const dateFormatter = new Intl.DateTimeFormat(getLocale(), {
-    dateStyle: "long",
-    timeStyle: "medium",
-  });
+  const dateFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(getLocale(), {
+        dateStyle: "long",
+        timeStyle: "medium",
+      }),
+    [],
+  );
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
@@ -114,9 +105,6 @@ function RouteComponent() {
             <ThemeSwitcher />
             <LocaleSwitcher />
           </div>
-          <p className={cn(health.isSuccess ? "text-green-500" : "text-red-500", "font-mono")}>
-            {m.example_apiHealthResponse()}
-          </p>
           <p>
             {m.example_timeNow()}: {hydrated && dateFormatter.format(now)}
           </p>

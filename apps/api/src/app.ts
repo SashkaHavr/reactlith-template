@@ -1,15 +1,14 @@
-import * as NodeSdk from "@effect/opentelemetry/NodeSdk";
 import { NodeHttpServer } from "@effect/platform-node";
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
-import { Effect, Layer, Logger } from "effect";
-import { HttpEffect, HttpRouter } from "effect/http";
+import { sql } from "drizzle-orm";
+import { ByteSize, Effect, Exit, Layer, Logger, Schema } from "effect";
+import { FetchHttpClient, HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { defineEvlog, definePlugin, toLoggerConfig, toMiddlewareOptions } from "evlog";
-import { initLoggerLayer, loggerLayer, routerLayer } from "evlog/effect";
+import { OtlpProxy, OtlpSerialization, OtlpTracer } from "effect/observability";
+import { defineEvlog, definePlugin, toMiddlewareOptions } from "evlog";
+import { routerLayer } from "evlog/effect";
 
 import { ApiConfig } from "#/config";
-import { ConfigApiLiveWithServices } from "#/features/config/layer";
+import { ConfigApiLive } from "#/features/config/layer";
 import { NumbersApiLiveWithServices } from "#/features/numbers/layer";
 import { AuthenticationMiddlewareLive } from "#/middleware/authentication/layer";
 import { GlobalMiddlewareLive } from "#/middleware/global/layer";
@@ -23,12 +22,9 @@ import { StructuredLogger } from "@reactlith-template/services/structured-logger
 
 const config = Effect.runSync(ApiConfig.make);
 const evlogConfig = defineEvlog({
-  service: "api",
-  sampling: {
-    rates: { info: 0, warn: 0, debug: 0, error: 100 },
-    keep: [{ status: 400 }, { duration: 500 }],
+  routes: {
+    "/api/**": { service: "api" },
   },
-  redact: false,
   plugins: [
     definePlugin({
       name: "railway-request-id",
@@ -47,22 +43,48 @@ const AuthRoutes = HttpRouter.use(
   }),
 );
 
-const ApiLive = Layer.mergeAll(ConfigApiLiveWithServices, NumbersApiLiveWithServices).pipe(
+export class NotReady extends Schema.TaggedError<NotReady>()("NotReady", {}) {}
+
+const HealthRoutes = HttpRouter.use(
+  Effect.fnUntraced(function* (router) {
+    const db = yield* Database;
+    yield* router.add("GET", "/api/health/live", HttpServerResponse.json(null, { status: 204 }));
+    yield* router.add(
+      "GET",
+      "/api/health/ready",
+      Effect.gen(function* () {
+        return Exit.isSuccess(yield* db.execute(sql`select 1`).pipe(Effect.exit))
+          ? yield* HttpServerResponse.json(null, { status: 204 })
+          : yield* HttpServerResponse.schemaJson(NotReady)(NotReady.make(), { status: 400 });
+      }),
+    );
+  }),
+);
+
+const TraceIngestRoutes = OtlpProxy.layerFromConfig({
+  prefix: "/api/ingest",
+  signals: ["traces"],
+  maxBodySize: ByteSize.mebibytes(1),
+}).pipe(Layer.provide(FetchHttpClient.layer));
+
+const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
   Layer.provideMerge(AuthorizationMiddlewareLive),
   Layer.provideMerge(AuthenticationMiddlewareLive),
   Layer.provideMerge(GlobalMiddlewareLive),
 );
 
-const NodeSdkLive = NodeSdk.layer(() => ({
+const TracingLive = OtlpTracer.layerFromConfig({
   resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "api" },
-  spanProcessor: new BatchSpanProcessor(new OTLPTraceExporter()),
-}));
+}).pipe(Layer.provide(OtlpSerialization.layerProtobuf), Layer.provide(FetchHttpClient.layer));
 
 export const App = Layer.mergeAll(
-  HttpApiBuilder.layer(Api).pipe(Layer.provide(ApiLive)),
+  HttpApiBuilder.layer(Api),
+  HealthRoutes,
   AuthRoutes,
+  TraceIngestRoutes,
 ).pipe(
-  Layer.provideMerge(NodeSdkLive),
+  Layer.provide(ApiLive),
+  Layer.provideMerge(TracingLive),
   Layer.provide(routerLayer(toMiddlewareOptions(evlogConfig))),
   Layer.provide(Auth.layer),
   Layer.provide(Database.layer),
@@ -70,7 +92,5 @@ export const App = Layer.mergeAll(
   Layer.provide(AuthConfig.layer),
   Layer.provide(StructuredLogger.layer),
   Layer.provide(NodeHttpServer.layerHttpServices),
-  Layer.provide(initLoggerLayer(toLoggerConfig(evlogConfig))),
-  Layer.provide(loggerLayer()),
   Layer.provide(Logger.layer([Logger.tracerLogger])),
 );

@@ -9,21 +9,11 @@ export const GlobalMiddlewareLive = Layer.effect(
     const log = yield* StructuredLogger;
     const logError = Effect.fn(function* (error: unknown) {
       if (Predicate.isError(error)) {
-        const tag =
-          Predicate.hasProperty(error, "_tag") && Predicate.isString(error._tag)
-            ? error._tag
-            : undefined;
-        yield* log?.error(
-          {
-            message: error.message !== "" ? error.message : (tag ?? ""),
-            name: error.name,
-            cause: error.cause,
-            stack: error.stack,
-          },
-          {
-            _tag: tag,
-          },
-        );
+        yield* log?.error(error.message !== "" ? error.message : (error.name ?? ""), {
+          name: error.name,
+          cause: error.cause,
+          stack: error.stack,
+        });
       }
     });
 

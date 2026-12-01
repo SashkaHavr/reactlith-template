@@ -1,3 +1,5 @@
+// oxlint-disable-next-line unicorn/no-abusive-eslint-disable
+// oxlint-disable
 const fs = require("node:fs");
 const path = require("node:path");
 const vscode = require("vscode");

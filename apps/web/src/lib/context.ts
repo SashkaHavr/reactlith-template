@@ -1,9 +1,8 @@
-import { DbClient } from "@tanstack/react-db";
-import { QueryClient } from "@tanstack/react-query";
+import { AtomRegistry } from "effect/reactivity";
+
 export function createRouterContext() {
-  const queryClient = new QueryClient();
-  const dbClient = new DbClient({ queryClient });
-  return { queryClient, dbClient };
+  const registry = AtomRegistry.make({ defaultIdleTTL: 5 * 60 * 1000 });
+  return { registry };
 }
 
 export type RouterContext = ReturnType<typeof createRouterContext>;

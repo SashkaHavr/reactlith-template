@@ -1,4 +1,5 @@
 import { Context, Effect, Layer } from "effect";
+import { HttpServerRequest } from "effect/http";
 
 import {
   InsufficientPermissions,
@@ -27,7 +28,8 @@ export const AuthorizationMiddlewareLive = Layer.effect(
           return yield* Effect.die("No permissions specified for AuthorizationMiddleware ");
         }
 
-        const hasPermission = yield* auth.userHasPermission(permissions);
+        const request = yield* HttpServerRequest.HttpServerRequest;
+        const hasPermission = yield* auth.userHasPermission(permissions, request.headers);
         if (!hasPermission.success) {
           return yield* InsufficientPermissions.make();
         }

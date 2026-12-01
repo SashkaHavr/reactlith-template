@@ -1,6 +1,5 @@
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cn } from "cn";
-import type * as React from "react";
 
 export type InputProps = Omit<
   InputPrimitive.Props & React.RefAttributes<HTMLInputElement>,

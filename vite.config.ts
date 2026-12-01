@@ -1,8 +1,11 @@
+import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import effectAntipattern from "@effect/tsgo/oxlint-presets/antipattern.json" with { type: "json" };
 import effectCorrectness from "@effect/tsgo/oxlint-presets/correctness.json" with { type: "json" };
 import effectNative from "@effect/tsgo/oxlint-presets/effect-native.json" with { type: "json" };
 import effectRecommended from "@effect/tsgo/oxlint-presets/recommended.json" with { type: "json" };
 import { defineConfig, defaultExclude } from "vite-plus";
+
+const ignore = ["**/*.gen.ts", "**/generated/", "**/dist/", "**/cache/"];
 
 export default defineConfig({
   staged: {
@@ -10,7 +13,7 @@ export default defineConfig({
   },
   fmt: {
     $schema: "./node_modules/oxfmt/configuration_schema.json",
-    ignorePatterns: ["**/*.gen.ts", "**/generated/auth-schema.ts", "**/dist"],
+    ignorePatterns: [...ignore],
     sortImports: { internalPattern: ["@reactlith-template", "~/"] },
     sortTailwindcss: { stylesheet: "./apps/web/src/index.css" },
   },
@@ -36,71 +39,52 @@ export default defineConfig({
     ],
   },
   lint: {
-    ignorePatterns: ["**/generated/**", "*.gen.ts", "*.js", "packages/oxlint/**"],
-    plugins: [
-      "eslint",
-      "typescript",
-      "unicorn",
-      "oxc",
-      "import",
-      "jsdoc",
-      "node",
-      "promise",
-      "vitest",
-      "react",
-      "jsx-a11y",
-      "effecttsgo",
-    ],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    env: {
-      browser: true,
-    },
+    extends: [cloudflare],
+    env: cloudflare.env,
+    ignorePatterns: [...cloudflare.ignorePatterns, ...ignore],
+    plugins: ["effecttsgo"],
     categories: {
       correctness: "error",
       suspicious: "error",
+      perf: "error",
     },
+    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
 
-      eqeqeq: "error",
       curly: ["error", "multi-line"],
       "func-style": ["error", "declaration", { allowArrowFunctions: true }],
-      "no-var": "error",
       "no-process-env": "error",
       "no-shadow": "off",
-      "typescript/only-throw-error": "error",
-      "no-underscore-dangle": "off",
 
-      "typescript/no-misused-promises": "error",
-      "typescript/consistent-type-imports": "error",
-      "typescript/no-import-type-side-effects": "error",
       "typescript/no-unsafe-type-assertion": "off",
+      "typescript/no-non-null-assertion": "off",
+      "quality/no-chained-type-assertions": "off",
       "typescript/promise-function-async": "error",
       "typescript/strict-boolean-expressions": [
         "error",
         { allowNullableBoolean: true, allowNullableString: true, allowAny: true },
       ],
-      "typescript/return-await": ["error", "error-handling-correctness-only"],
       "typescript/consistent-return": "off",
+      "typescript/consistent-type-definitions": "error",
 
-      "import/consistent-type-specifier-style": "error",
       "import/no-default-export": "error",
       "import/no-named-as-default-member": "off",
       "import/no-named-as-default": "off",
       "import/namespace": ["error", { allowComputed: true }],
 
       "react/react-in-jsx-scope": "off",
+      "react/rules-of-hooks": "off",
+      "react/no-array-index-key": "off",
 
       "promise/always-return": ["error", { ignoreLastCallback: true }],
 
       "unicorn/filename-case": [
         "error",
         {
-          ignore: ["^*.gen.ts", "\\$.*tsx$"],
+          ignore: [String.raw`\.gen\.ts$`, String.raw`\$.*\.tsx$`],
         },
       ],
-
-      "jsx-a11y/prefer-tag-over-role": "off",
 
       ...Object.fromEntries(Object.keys(effectCorrectness.rules).map((k) => [k, "error" as const])),
       ...Object.fromEntries(Object.keys(effectAntipattern.rules).map((k) => [k, "error" as const])),
@@ -112,6 +96,7 @@ export default defineConfig({
       "effecttsgo/unstable-api-usage": "off",
       "effecttsgo/schema-class-missing-brand": "off",
       "vitest/no-standalone-expect": "off",
+      "no-underscore-dangle": "off",
       "no-restricted-imports": [
         "error",
         {

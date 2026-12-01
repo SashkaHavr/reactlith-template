@@ -5,7 +5,6 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "lucide-react";
-import type * as React from "react";
 
 export const Select: typeof SelectPrimitive.Root = SelectPrimitive.Root;
 

@@ -1,5 +1,5 @@
-import { environmentManager } from "@tanstack/react-query";
 import { ScriptOnce, useHydrated, useRouteContext, useRouter } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import { useEffect, useEffectEvent } from "react";
 
 export function syncMetaThemeColor() {
@@ -47,10 +47,9 @@ function getSavedTheme(): Theme | undefined {
   return undefined;
 }
 
-export function getTheme(): Theme | undefined {
-  if (environmentManager.isServer()) return undefined;
-  return getSavedTheme() ?? getSystemTheme();
-}
+export const getTheme = createIsomorphicFn()
+  .client(() => getSavedTheme() ?? getSystemTheme())
+  .server(() => undefined);
 
 export function useSetTheme() {
   const router = useRouter();

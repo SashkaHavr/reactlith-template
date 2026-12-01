@@ -9,7 +9,11 @@ export default defineConfig({
       outputStructure: "locale-modules",
       cookieName: "locale",
       strategy: ["cookie", "preferredLanguage", "url", "baseLocale"],
-      routeStrategies: [{ match: "/api/:path(.*)?", exclude: true }],
+      routeStrategies: [
+        { match: "/api/:path(.*)?", exclude: true },
+        { match: "/health", exclude: true },
+        { match: "/ingest/:path(.*)?", exclude: true },
+      ],
     }),
   ]),
 });

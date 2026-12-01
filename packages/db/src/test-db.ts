@@ -1,8 +1,8 @@
-import { PgliteClient } from "@effect/sql-pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { dataDir } from "@electric-sql/pglite-prepopulatedfs";
-import * as PgliteDrizzle from "drizzle-orm/effect-pglite";
-import { drizzle } from "drizzle-orm/pglite";
+import { DrizzlePostgresClient } from "drizzle-orm/postgres/client/effect/pglite";
+import { makeWithDefaults as makeWithDefaultsPgliteDrizzle } from "drizzle-orm/postgres/effect";
+import { drizzle } from "drizzle-orm/postgres/pglite";
 import { Effect, Layer } from "effect";
 import { inject } from "vite-plus/test";
 
@@ -15,39 +15,34 @@ declare module "vitest" {
   }
 }
 
-function openTestDB(loadDataDir: Blob) {
-  const client = new PGlite({ loadDataDir });
-  return drizzle({ client, relations });
-}
-
-const PgliteClientLive = PgliteClient.layerFrom(
+const DrizzlePostgresClientLive = DrizzlePostgresClient.layerFrom(
   Effect.gen(function* () {
-    const db = yield* Effect.acquireRelease(
-      Effect.promise(async () => {
-        const db = openTestDB(new Blob([inject("pgliteDump")]));
-        await db.$client.waitReady;
-        return db;
-      }),
-      (db) => Effect.promise(async () => db.$client.close()),
+    const client = yield* Effect.acquireRelease(
+      Effect.sync(() => new PGlite({ loadDataDir: new Blob([inject("pgliteDump")]) })),
+      (client) => Effect.promise(async () => client.close()),
     );
-    return yield* PgliteClient.fromClient({
-      liveClient: db.$client,
-    });
+    yield* Effect.promise(async () => client.waitReady);
+    return yield* DrizzlePostgresClient.make(client);
   }),
 );
 
 export const DatabaseTest = Layer.effect(
   Database,
-  // @ts-expect-error Test db, both use drizzle postgres
-  PgliteDrizzle.makeWithDefaults({ relations }),
-).pipe(Layer.provide(PgliteClientLive));
+  makeWithDefaultsPgliteDrizzle({ relations }),
+).pipe(Layer.provide(DrizzlePostgresClientLive));
 
-export async function createTestDBForDump() {
-  const { pushSchema } = await import("drizzle-kit/api-postgres");
-  const db = openTestDB(await dataDir());
-  const { apply } = await pushSchema(schema, db);
-
-  await apply();
-
-  return db;
-}
+export const createTestDBForDump = Effect.fn("createTestDBForDump")(function* () {
+  const { pushSchema } = yield* Effect.promise(async () => import("drizzle-kit/api-postgres"));
+  const loadDataDir = yield* Effect.promise(async () => dataDir());
+  const client = yield* Effect.acquireRelease(
+    Effect.sync(() => new PGlite({ loadDataDir })),
+    (client) => Effect.promise(async () => client.close()),
+  );
+  const db = yield* Effect.acquireRelease(
+    Effect.sync(() => drizzle({ connection: client, relations })),
+    (db) => Effect.promise(async () => db.$client.end()),
+  );
+  const { apply } = yield* Effect.promise(async () => pushSchema(schema, db));
+  yield* Effect.promise(async () => apply());
+  return client;
+});

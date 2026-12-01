@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 
-import { environmentManager } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { Effect } from "effect";
+import { AtomRegistry } from "effect/reactivity";
 import { setIdentity, clearIdentity } from "evlog/client";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
@@ -9,34 +10,39 @@ import type { ReactNode } from "react";
 import { getLocale } from "@reactlith-template/intl/runtime";
 import { getTheme, syncMetaThemeColor, ThemeScript, useSyncTheme } from "~/components/theme";
 import { AnchoredToastProvider, ToastProvider } from "~/components/ui/toast";
-import { getSessionQueryOptions } from "~/lib/auth";
+import { sessionAtom } from "~/lib/auth";
 import type { RouterContext } from "~/lib/context";
-import { authConfigQueryOptions } from "~/queries/config";
-import { getServerLog } from "~/utils/log";
+import { authConfigAtom } from "~/queries/config";
 
 import indexCss from "../index.css?url";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  beforeLoad: async ({ context: { queryClient } }) => {
-    const [authConfig, session] = await Promise.all([
-      queryClient.query({ ...authConfigQueryOptions, staleTime: "static" }),
-      queryClient.query({ ...getSessionQueryOptions, staleTime: "static" }),
-    ]);
+  beforeLoad: async ({ context: { registry }, abortController, serverContext }) => {
+    const [authConfig, session] = await Effect.runPromise(
+      Effect.all(
+        [
+          AtomRegistry.getResult(registry, authConfigAtom),
+          AtomRegistry.getResult(registry, sessionAtom),
+        ],
+        { concurrency: "unbounded" },
+      ),
+      { signal: abortController.signal },
+    );
 
     if (session.loggedIn) {
-      getServerLog()?.set({ user: { id: session.user.id, role: session.user.role } });
+      serverContext?.log?.set({ user: { id: session.user.id, role: session.user.role } });
     }
 
     return {
       session,
       authConfig,
-      theme: environmentManager.isServer() ? undefined : getTheme(),
+      theme: getTheme(),
     };
   },
   head: () => ({
     meta: [
       {
-        charSet: "utf-8",
+        charSet: "utf8",
       },
       {
         name: "viewport",
@@ -60,15 +66,13 @@ function RouteComponent() {
   useSyncTheme();
 
   return (
-    <>
-      <ToastProvider>
-        <AnchoredToastProvider>
-          <div className="isolate">
-            <Outlet />
-          </div>
-        </AnchoredToastProvider>
-      </ToastProvider>
-    </>
+    <ToastProvider>
+      <AnchoredToastProvider>
+        <div className="isolate">
+          <Outlet />
+        </div>
+      </AnchoredToastProvider>
+    </ToastProvider>
   );
 }
 

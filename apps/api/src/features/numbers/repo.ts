@@ -6,7 +6,10 @@ import { NumberNotFound } from "@reactlith-template/api-contract/features/number
 import { Database, schema } from "@reactlith-template/db";
 import type { IdBranded } from "@reactlith-template/db/id-branded";
 
-export type NumberRow = { readonly id: IdBranded<"number">; readonly number: number };
+export interface NumberRow {
+  readonly id: IdBranded<"number">;
+  readonly number: number;
+}
 export type NumberFullRow = NumberRow & {
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -26,6 +29,7 @@ export class NumberRepo extends Context.Service<NumberRepo>()("api/NumberRepo", 
           .findMany({
             columns: { id: true, number: true, createdAt: true, updatedAt: true },
             where: { userId: { eq: userId } },
+            orderBy: { createdAt: "asc", id: "asc" },
           })
           .pipe(Effect.orDie);
       }),

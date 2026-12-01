@@ -1,22 +1,29 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { RegistryContext, useAtomSet, useAtomSuspense } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import {
   createClientOnlyFn,
   createIsomorphicFn,
   getGlobalStartContext,
 } from "@tanstack/react-start";
+import { Effect, Schema } from "effect";
+import { AsyncResult, Atom } from "effect/reactivity";
+import { useContext } from "react";
 
 import { createAuthClient as createAuthClientBase } from "@reactlith-template/auth/client";
 
+import { AppAtom } from "./atom";
+
 const createAuthClient = createClientOnlyFn(() => createAuthClientBase());
 
-let authClient: ReturnType<typeof createAuthClient> | undefined = undefined;
+let authClient: ReturnType<typeof createAuthClient> | undefined;
 
 export const getAuthClient = createIsomorphicFn()
   .server(() => getGlobalStartContext()!.authClient)
   .client(() => (authClient ??= createAuthClient()));
 
-function resolveSession<T>(session: T) {
+function resolveSession(
+  session: Awaited<ReturnType<ReturnType<typeof getAuthClient>["getSession"]>>,
+) {
   if (session === null || session === undefined) {
     return {
       loggedIn: false as const,
@@ -24,35 +31,74 @@ function resolveSession<T>(session: T) {
   }
   return {
     loggedIn: true as const,
-    ...session,
+    user: {
+      id: session.user.id,
+      email: session.user.email,
+      role: session.user.role,
+    },
   };
 }
 
-export const getSessionQueryOptions = queryOptions({
-  queryKey: ["auth", "getSession"] as const,
-  queryFn: async () => resolveSession(await getAuthClient().getSession()),
-  staleTime: 5 * 60 * 1000,
-});
+export const sessionAtom = Atom.make(() =>
+  Effect.promise(async () => resolveSession(await getAuthClient().getSession())),
+).pipe(
+  AppAtom.serializable({
+    key: "auth/session",
+    schema: AsyncResult.Schema({
+      success: Schema.Union([
+        Schema.Struct({ loggedIn: Schema.Literal(false) }),
+        Schema.Struct({
+          loggedIn: Schema.Literal(true),
+          user: Schema.Struct({
+            id: Schema.String,
+            email: Schema.String,
+            role: Schema.String.pipe(Schema.NullishOr),
+          }),
+        }),
+      ]),
+    }),
+  }),
+  Atom.keepAlive,
+  Atom.swr({
+    staleTime: "5 minutes",
+    revalidateOnFocus: true,
+    focusSignal: Atom.windowFocusSignal,
+  }),
+);
 
 export function useSession() {
-  const session = useQuery(getSessionQueryOptions);
-  if (!session.data?.loggedIn) {
+  const session = useAtomSuspense(sessionAtom).value;
+  if (!session.loggedIn) {
     throw new Error("User is not logged in");
   }
-  return session.data;
+  return session;
 }
+
+const signoutAtom = Atom.fn(() =>
+  Effect.promise(async () => {
+    await getAuthClient().signOut();
+    await getAuthClient().getSession({ query: { disableCookieCache: true } });
+  }),
+);
 
 export function useSignout() {
-  const queryClient = useQueryClient();
+  const registry = useContext(RegistryContext);
+  const signout = useAtomSet(signoutAtom, { mode: "promise" });
   const router = useRouter();
 
-  return useMutation({
-    mutationFn: async () => {
-      await queryClient.cancelQueries();
-      await getAuthClient().signOut();
-      await getAuthClient().getSession({ query: { disableCookieCache: true } });
-      queryClient.clear();
-      await router.invalidate();
-    },
-  });
+  return async () => {
+    await signout();
+    registry.reset();
+    registry.preloadedSerializable.clear();
+    await router.invalidate();
+  };
 }
+
+export const signInWithGoogleAtom = Atom.fn((googleEmulate: boolean) =>
+  Effect.promise(async () => {
+    await getAuthClient().signIn.social({
+      provider: googleEmulate ? "google-emulate" : "google",
+      callbackURL: window.location.href,
+    });
+  }),
+);

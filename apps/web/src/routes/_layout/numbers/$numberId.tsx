@@ -1,23 +1,29 @@
-import { queryOnce, useDbClient, useLiveSuspenseQuery } from "@tanstack/react-db";
+import { useAtom, useAtomSet, useAtomSuspense } from "@effect/atom-react";
 import { createFileRoute, notFound, useHydrated, useNavigate } from "@tanstack/react-router";
+import { Cause, Effect, Exit, Result } from "effect";
+import { AsyncResult, AtomRegistry } from "effect/reactivity";
 import { ArrowLeftIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { useMemo } from "react";
 
 import { IdBranded } from "@reactlith-template/db/id-branded";
 import { m } from "@reactlith-template/intl/messages";
 import { getLocale } from "@reactlith-template/intl/runtime";
 import { Button, LinkButton } from "~/components/ui/button";
 import { useSession, useSignout } from "~/lib/auth";
-import { getNumberQuery, numbersCollectionOptions } from "~/queries/numbers";
+import { numberAtom, deleteNumberAtom, updateNumberAtom } from "~/queries/numbers";
 
 const NumberId = IdBranded("number");
 
 export const Route = createFileRoute("/_layout/numbers/$numberId")({
-  loader: async ({ context: { dbClient }, params }) => {
+  loader: async ({ context: { registry }, params, abortController }) => {
     const numberId = NumberId.make(params.numberId);
-    const number = await queryOnce({ query: getNumberQuery(dbClient, numberId) });
-    if (number === undefined) {
-      throw notFound();
-    }
+
+    await Effect.runPromise(
+      AtomRegistry.getResult(registry, numberAtom(numberId)).pipe(
+        Effect.catchTag("NumberNotFound", () => Effect.fail(notFound())),
+      ),
+      { signal: abortController.signal },
+    );
     return { numberId };
   },
   component: RouteComponent,
@@ -28,17 +34,35 @@ function RouteComponent() {
   const navigate = useNavigate();
   const session = useSession();
   const hydrated = useHydrated();
-  const dbClient = useDbClient();
-  const numbersCollection = dbClient.collection(numbersCollectionOptions);
-  const { data: number } = useLiveSuspenseQuery({ query: getNumberQuery(dbClient, numberId) });
-  if (number === undefined) {
-    throw notFound();
-  }
+  const numberResult = useAtomSuspense(numberAtom(numberId), { includeFailure: true });
+  const updateNumber = useAtomSet(updateNumberAtom(numberId));
+  const [deleteResult, deleteNumber] = useAtom(deleteNumberAtom(numberId), { mode: "promiseExit" });
   const signout = useSignout();
-  const dateFormatter = new Intl.DateTimeFormat(getLocale(), {
-    dateStyle: "long",
-    timeStyle: "medium",
-  });
+  const dateFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(getLocale(), {
+        dateStyle: "long",
+        timeStyle: "medium",
+      }),
+    [],
+  );
+
+  const handleDelete = async () => {
+    const result = await deleteNumber();
+    if (Exit.isSuccess(result)) {
+      await navigate({ to: "/numbers" });
+    }
+  };
+
+  if (AsyncResult.isFailure(numberResult)) {
+    const error = Cause.findError(numberResult.cause);
+    if (Result.isSuccess(error) && error.success._tag === "NumberNotFound") {
+      if (deleteResult.waiting || AsyncResult.isSuccess(deleteResult)) return null;
+      throw notFound();
+    }
+    throw Cause.squash(numberResult.cause);
+  }
+  const number = numberResult.value;
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -46,7 +70,7 @@ function RouteComponent() {
         <p>
           {m.example_user()}: {session.user.email}
         </p>
-        <Button variant="outline" onClick={() => signout.mutate()}>
+        <Button variant="outline" onClick={() => void signout()}>
           {m.example_logout()}
         </Button>
       </div>
@@ -57,22 +81,12 @@ function RouteComponent() {
         </LinkButton>
         <Button
           variant="outline"
-          onClick={() =>
-            numbersCollection.update(
-              numberId,
-              (draft) => (draft.number = Math.floor(Math.random() * 100)),
-            )
-          }
+          onClick={() => updateNumber({ number: Math.floor(Math.random() * 100) })}
         >
           <PencilIcon />
           {m.example_updateNumber()}
         </Button>
-        <Button
-          variant="destructive-outline"
-          onClick={() =>
-            void navigate({ to: "/numbers" }).then(() => numbersCollection.delete(numberId))
-          }
-        >
+        <Button variant="destructive-outline" onClick={() => void handleDelete()}>
           <Trash2Icon />
           {m.example_deleteNumber()}
         </Button>

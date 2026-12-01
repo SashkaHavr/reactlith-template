@@ -5,8 +5,9 @@
   "workspaceFolder": "/home/vp/reactlith-template",
   "postCreateCommand": "vp install",
   "postStartCommand": {
-    "opencode": "opencode service set hostname 0.0.0.0 && opencode service set port 4096 && opencode service set env OTEL_EXPORTER_OTLP_ENDPOINT \"\" && opencode service start",
-    "effect-reference": "tag='effect@4.1.0'; path='references/effect'; mkdir -p references && if [ ! -d $path/.git ]; then git clone --branch $tag --single-branch https://github.com/Effect-TS/effect $path; else git -C $path fetch origin tag $tag && git -C $path switch --detach $tag; fi"
+    "maple": "nohup bash -c 'maple start --reset --host 0.0.0.0 --offline &' > ~/maple.log 2>&1 < /dev/null",
+    "db-studio": "nohup bash -c 'vpr db#studio &' > ~/db-studio.log 2>&1 < /dev/null",
+    "opencode": "opencode service set hostname 0.0.0.0 && opencode service set port 4096 && opencode service start"
   },
   "remoteUser": "vp",
   "otherPortsAttributes": {
@@ -19,8 +20,8 @@
         "ms-azuretools.vscode-containers",
         "bradlc.vscode-tailwindcss",
         "VoidZero.vite-plus-extension-pack",
-        "inlang.vs-code-extension",
-        "TypeScriptTeam.native-preview"
+        "TypeScriptTeam.native-preview",
+        "antfu.x18n"
       ]
     }
   }

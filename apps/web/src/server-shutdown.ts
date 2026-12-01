@@ -1,9 +1,11 @@
-// oxlint-disable import/no-default-export
-// oxlint-disable no-restricted-imports
+// oxlint-disable import/no-default-export no-restricted-imports
 import { definePlugin } from "nitro";
 
-import { api } from "~/server-resources";
+import { api, runtime } from "~/server-resources";
 
 export default definePlugin((nitro) => {
-  nitro.hooks.hook("close", api.dispose);
+  nitro.hooks.hook("close", async () => {
+    await runtime.dispose();
+    await api.dispose();
+  });
 });
