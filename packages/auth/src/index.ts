@@ -12,7 +12,6 @@ export class BetterAuth extends Context.Service<BetterAuth>()("auth/BetterAuth",
     const db = yield* DrizzlePostgres;
     const config = yield* AuthConfig;
     const googleEmulateUrl = config.googleEmulateUrl.valueOrUndefined;
-    const googleEmulateInternalUrl = config.googleEmulateInternalUrl.valueOrUndefined;
     const ipAddressHeaders = config.ipAddressHeaders.valueOrUndefined;
 
     return betterAuth({
@@ -45,8 +44,7 @@ export class BetterAuth extends Context.Service<BetterAuth>()("auth/BetterAuth",
                     clientId: config.googleClientId,
                     clientSecret: Redacted.value(config.googleClientSecret),
                     authorizationUrl: new URL("/o/oauth2/v2/auth", googleEmulateUrl).href,
-                    tokenUrl: new URL("/oauth2/token", googleEmulateInternalUrl ?? googleEmulateUrl)
-                      .href,
+                    tokenUrl: new URL("/oauth2/token", googleEmulateUrl).href,
                   },
                 ],
               }),

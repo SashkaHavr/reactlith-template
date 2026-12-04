@@ -9,9 +9,6 @@
     "**/routeTree.gen.ts": true,
     "references": true
   },
-  "remote.autoForwardPorts": false,
-  "remote.forwardOnOpen": false,
-  "remote.restoreForwardedPorts": false,
   "git.repositoryScanIgnoredFolders": ["node_modules", "references"],
   "tailwindCSS.lint.suggestCanonicalClasses": "ignore",
   "npm.scriptRunner": "vp",
