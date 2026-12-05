@@ -14,7 +14,7 @@
     "dev": "portless",
     "dev:app": "vp exec drizzle-kit studio --host 127.0.0.1 --port ${PORT:-4983}",
     "create": "node --input-type=module -e 'import { connect } from \"drizzle-orm/postgres/client\"; const client = await connect(\"postgresql://postgres@127.0.0.1:5432/postgres\"); try { await client.query(`CREATE DATABASE \"reactlith-template\"`); } finally { await client.end(); }'",
-    "docker": "existing=$(docker container ls --all --filter 'name=^/postgres18$' --format '{{.Names}}') && if [ -z \"$existing\" ]; then docker run --detach --name postgres18 --publish 127.0.0.1:5432:5432 --restart unless-stopped --env POSTGRES_HOST_AUTH_METHOD=trust postgres:18; else docker start postgres18; fi",
+    "docker": "existing=$(docker container ls --all --filter 'name=^/postgres18$' --format '{{.Names}}') && if [ -z \"$existing\" ]; then docker run --detach --name postgres18 --publish 127.0.0.1:5432:5432 --restart unless-stopped --volume postgres18:/var/lib/postgresql --env POSTGRES_HOST_AUTH_METHOD=trust postgres:18; else docker start postgres18; fi",
     "push": "vp exec drizzle-kit push",
     "studio": "vp exec drizzle-kit studio --host 0.0.0.0"
   },

@@ -6,12 +6,15 @@ import { Effect, Redacted } from "effect";
 
 import { DBConfig } from "@reactlith-template/config/db";
 
-const localEnvFile = new URL(".env.development.local", import.meta.url);
-if (existsSync(localEnvFile)) {
-  loadEnvFile(localEnvFile);
+const devLocalEnvFile = new URL(".env.development.local", import.meta.url);
+if (existsSync(devLocalEnvFile)) {
+  loadEnvFile(devLocalEnvFile);
 }
 
-loadEnvFile(new URL(".env.development", import.meta.url));
+const devEnvFile = new URL(".env.development", import.meta.url);
+if (existsSync(devEnvFile)) {
+  loadEnvFile(devEnvFile);
+}
 
 const config = await Effect.runPromise(DBConfig.make);
 
