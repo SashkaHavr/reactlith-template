@@ -19,7 +19,7 @@ function createClientRuntime() {
       Layer.provideMerge(
         OtlpTracer.layer({
           url: "/api/ingest/v1/traces",
-          resource: { serviceName: "web-browser" },
+          resource: { serviceName: "reactlith-template-web-browser" },
         }).pipe(Layer.provide(OtlpSerialization.layerJson)),
       ),
       Layer.provideMerge(FetchHttpClient.layer),

@@ -74,7 +74,7 @@ const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
 );
 
 const TracingLive = OtlpTracer.layerFromConfig({
-  resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "api" },
+  resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "reactlith-template-api" },
 }).pipe(Layer.provide(OtlpSerialization.layerProtobuf), Layer.provide(FetchHttpClient.layer));
 
 export const App = Layer.mergeAll(

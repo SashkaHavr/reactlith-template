@@ -39,7 +39,7 @@ export const runtime = ManagedRuntime.make(
   Layer.effect(ApiClient, HttpApiClient.make(Api, { baseUrl: serverConfig.publicUrl })).pipe(
     Layer.provideMerge(
       OtlpTracer.layerFromConfig({
-        resource: { serviceName: "web-server" },
+        resource: { serviceName: "reactlith-template-web-server" },
       }).pipe(Layer.provide(OtlpSerialization.layerJson), Layer.provide(FetchHttpClient.layer)),
     ),
     Layer.provideMerge(
