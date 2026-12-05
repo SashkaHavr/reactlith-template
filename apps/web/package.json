@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 OTEL_TRACES_EXPORTER=otlp vp dev",
+    "dev": "portless",
+    "dev:app": "vp dev",
     "build": "vp build",
-    "preview": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 OTEL_TRACES_EXPORTER=otlp vp preview",
+    "preview": "vp preview",
     "component": "vpx shadcn@latest add"
   },
   "devDependencies": {
@@ -43,5 +44,9 @@
     "tw-animate-css": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "portless": {
+    "name": "web.reactlith-template",
+    "script": "dev:app"
   }
 }

@@ -5,7 +5,6 @@
   "scripts": {
     "build": "vpr -r build",
     "clean": "git clean -xdfq 'node_modules/*' '**/node_modules/*' '**/dist/*'",
-    "compose": "docker compose -f docker-compose.yaml -f docker-compose.localhost.yaml up --build -d",
     "deps": "vp update -i -r --latest",
     "dev": "turbo dev --env-mode=loose",
     "preview": "turbo preview --env-mode=loose",

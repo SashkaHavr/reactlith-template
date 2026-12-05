@@ -1,10 +1,10 @@
 services:
-  db:
+  postgres18:
     image: postgres:18
     volumes:
-      - pg-18-data:/var/lib/postgresql
+      - postgres18:/var/lib/postgresql
     networks:
-      - db-network
+      - postgres18
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres"]
@@ -12,49 +12,49 @@ services:
       start_period: 10s
       start_interval: 1s
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+      POSTGRES_HOST_AUTH_METHOD: trust
   db-push:
     build:
       context: .
       dockerfile: ./packages/db/Dockerfile
     networks:
-      - db-network
+      - postgres18
     depends_on:
-      db:
+      postgres18:
         condition: service_healthy
     restart: "no"
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:mysecretpassword@db:5432/postgres}
+      DATABASE_URL: postgresql://postgres@postgres18:5432/postgres
   web:
     build:
       context: .
       dockerfile: ./apps/web/Dockerfile
     networks:
-      - db-network
+      - postgres18
     depends_on:
-      db:
+      postgres18:
         condition: service_healthy
       db-push:
         condition: service_completed_successfully
     restart: unless-stopped
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:mysecretpassword@db:5432/postgres}
+      DATABASE_URL: postgresql://postgres@postgres18:5432/postgres
   drizzle-gateway:
     image: ghcr.io/drizzle-team/gateway:latest
     volumes:
       - drizzle-gateway:/app
     networks:
-      - db-network
+      - postgres18
     depends_on:
-      db:
+      postgres18:
         condition: service_healthy
     restart: unless-stopped
     environment:
       - STORE_PATH=/app
 
 networks:
-  db-network:
+  postgres18:
 
 volumes:
   drizzle-gateway:
-  pg-18-data:
+  postgres18:

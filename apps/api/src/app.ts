@@ -1,9 +1,9 @@
 import { NodeHttpServer } from "@effect/platform-node";
 import { sql } from "drizzle-orm";
-import { ByteSize, Effect, Exit, Layer, Logger, Schema } from "effect";
+import { Effect, Exit, Layer, Logger, Schema } from "effect";
 import { FetchHttpClient, HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { OtlpProxy, OtlpSerialization, OtlpTracer } from "effect/observability";
+import { OtlpSerialization, OtlpTracer } from "effect/observability";
 import { defineEvlog, definePlugin, toMiddlewareOptions } from "evlog";
 import { routerLayer } from "evlog/effect";
 
@@ -61,12 +61,6 @@ const HealthRoutes = HttpRouter.use(
   }),
 );
 
-const TraceIngestRoutes = OtlpProxy.layerFromConfig({
-  prefix: "/api/ingest",
-  signals: ["traces"],
-  maxBodySize: ByteSize.mebibytes(1),
-}).pipe(Layer.provide(FetchHttpClient.layer));
-
 const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
   Layer.provideMerge(AuthorizationMiddlewareLive),
   Layer.provideMerge(AuthenticationMiddlewareLive),
@@ -74,15 +68,10 @@ const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
 );
 
 const TracingLive = OtlpTracer.layerFromConfig({
-  resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "api" },
+  resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "reactlith-template-api" },
 }).pipe(Layer.provide(OtlpSerialization.layerProtobuf), Layer.provide(FetchHttpClient.layer));
 
-export const App = Layer.mergeAll(
-  HttpApiBuilder.layer(Api),
-  HealthRoutes,
-  AuthRoutes,
-  TraceIngestRoutes,
-).pipe(
+export const App = Layer.mergeAll(HttpApiBuilder.layer(Api), HealthRoutes, AuthRoutes).pipe(
   Layer.provide(ApiLive),
   Layer.provideMerge(TracingLive),
   Layer.provide(routerLayer(toMiddlewareOptions(evlogConfig))),
