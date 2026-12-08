@@ -34,7 +34,7 @@ export const authClient = createAuthClient({
   customFetchImpl: ssrFetch,
 });
 
-export const runtime = ManagedRuntime.make(
+export const apiRuntime = ManagedRuntime.make(
   Layer.effect(ApiClient, HttpApiClient.make(Api, { baseUrl: serverConfig.publicUrl })).pipe(
     Layer.provideMerge(
       Layer.fresh(FetchHttpClient.layer).pipe(

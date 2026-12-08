@@ -9,12 +9,12 @@ import { Headers as HttpHeaders, HttpTraceContext } from "effect/http";
 import type { AuditableLogger } from "evlog";
 
 import { paraglideMiddleware } from "@reactlith-template/intl/server";
-import { api, authClient, runtime } from "~/server-resources";
+import { api, authClient, apiRuntime } from "~/server-resources";
 
 interface RequestContext {
   log: AuditableLogger | undefined;
   api: typeof api;
-  runtime: typeof runtime;
+  apiRuntime: typeof apiRuntime;
   authClient: typeof authClient;
 }
 
@@ -87,7 +87,7 @@ export default createServerEntry({
     log?.set({ requestId, traceId });
     const response = await paraglideMiddleware(request, async () =>
       handler.fetch(request, {
-        context: { runtime, log, authClient, api },
+        context: { apiRuntime, log, authClient, api },
       }),
     );
     return compressStream(request, response);

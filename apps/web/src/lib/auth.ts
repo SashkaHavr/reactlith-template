@@ -1,28 +1,16 @@
 import { RegistryContext, useAtomSet, useAtomSuspense } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
-import {
-  createClientOnlyFn,
-  createIsomorphicFn,
-  getGlobalStartContext,
-} from "@tanstack/react-start";
 import { Effect, Schema } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useContext } from "react";
 
-import { createAuthClient as createAuthClientBase } from "@reactlith-template/auth/client";
+import type { createAuthClient } from "@reactlith-template/auth/client";
 
 import { AppAtom } from "./atom";
-
-const createAuthClient = createClientOnlyFn(() => createAuthClientBase());
-
-let authClient: ReturnType<typeof createAuthClient> | undefined;
-
-export const getAuthClient = createIsomorphicFn()
-  .server(() => getGlobalStartContext()!.authClient)
-  .client(() => (authClient ??= createAuthClient()));
+import { authClientAtom, apiRuntimeAtom } from "./context";
 
 function resolveSession(
-  session: Awaited<ReturnType<ReturnType<typeof getAuthClient>["getSession"]>>,
+  session: Awaited<ReturnType<ReturnType<typeof createAuthClient>["getSession"]>>,
 ) {
   if (session === null || session === undefined) {
     return {
@@ -39,9 +27,10 @@ function resolveSession(
   };
 }
 
-export const sessionAtom = Atom.make(() =>
-  Effect.promise(async () => resolveSession(await getAuthClient().getSession())),
-).pipe(
+export const sessionAtom = Atom.make((get) => {
+  const authClient = get(authClientAtom);
+  return Effect.promise(async () => resolveSession(await authClient.getSession()));
+}).pipe(
   AppAtom.serializable({
     key: "auth/session",
     schema: AsyncResult.Schema({
@@ -74,12 +63,13 @@ export function useSession() {
   return session;
 }
 
-const signoutAtom = Atom.fn(() =>
-  Effect.promise(async () => {
-    await getAuthClient().signOut();
-    await getAuthClient().getSession({ query: { disableCookieCache: true } });
-  }),
-);
+const signoutAtom = Atom.fn((_, get) => {
+  const authClient = get(authClientAtom);
+  return Effect.promise(async () => {
+    await authClient.signOut();
+    await authClient.getSession({ query: { disableCookieCache: true } });
+  });
+});
 
 export function useSignout() {
   const registry = useContext(RegistryContext);
@@ -89,16 +79,19 @@ export function useSignout() {
   return async () => {
     await signout();
     registry.reset();
+    registry.set(apiRuntimeAtom, router.options.context.apiRuntime);
+    registry.set(authClientAtom, router.options.context.authClient);
     registry.preloadedSerializable.clear();
     await router.invalidate();
   };
 }
 
-export const signInWithGoogleAtom = Atom.fn((googleEmulate: boolean) =>
-  Effect.promise(async () => {
-    await getAuthClient().signIn.social({
+export const signInWithGoogleAtom = Atom.fn((googleEmulate: boolean, get) => {
+  const authClient = get(authClientAtom);
+  return Effect.promise(async () => {
+    await authClient.signIn.social({
       provider: googleEmulate ? "google-emulate" : "google",
       callbackURL: window.location.href,
     });
-  }),
-);
+  });
+});
