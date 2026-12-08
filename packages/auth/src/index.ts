@@ -1,7 +1,7 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
 import { admin, genericOAuth } from "better-auth/plugins";
-import { Context, Effect, Layer, Redacted } from "effect";
+import { Context, Effect, Layer, Option, Redacted } from "effect";
 
 import { ac, roles } from "#/permissions";
 import { AuthConfig } from "@reactlith-template/config/auth";
@@ -19,7 +19,7 @@ export class BetterAuth extends Context.Service<BetterAuth>()("auth/BetterAuth",
       baseURL: {
         allowedHosts: [...config.allowedHosts],
       },
-      secret: Redacted.value(config.secret),
+      secret: Option.isSome(config.secret) ? Redacted.value(config.secret.value) : undefined,
       session: {
         cookieCache: {
           enabled: true,
