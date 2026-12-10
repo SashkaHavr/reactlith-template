@@ -312,6 +312,9 @@ importers:
       '@reactlith-template/typescript-config':
         specifier: workspace:*
         version: link:../packages/typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
       effect:
         specifier: 'catalog:'
         version: 4.1.7

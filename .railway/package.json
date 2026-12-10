@@ -5,6 +5,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@reactlith-template/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
     "effect": "catalog:",
     "railway": "3.19.1"
   }
