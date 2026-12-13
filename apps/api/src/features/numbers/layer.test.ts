@@ -69,6 +69,7 @@ layer(TestClient.layerTest.pipe(Layer.provide(layerAuth())))("NumbersApi public"
 
       expect(result).toEqual({ count: 3 });
       expect(NumberRepoMock.getCountAbove).toHaveBeenCalledOnce();
+      expect(NumberRepoMock.getCountAbove).toHaveBeenCalledWith(50);
     }),
   );
 });
@@ -115,7 +116,7 @@ layer(TestClient.layerTest.pipe(Layer.provide(layerAuth(0))))(
     );
 
     it.effect(
-      "adds a number within a locked transaction",
+      "adds a number",
       Effect.fn(function* () {
         const client = yield* TestClient;
         NumberRepoMock.getCount.mockReturnValue(Effect.succeed(9));
@@ -126,6 +127,8 @@ layer(TestClient.layerTest.pipe(Layer.provide(layerAuth(0))))(
 
         expect(result).toEqual(number);
         expect(DatabaseMock.transaction).toHaveBeenCalledOnce();
+        expect(UserRepoMock.getUserLock).toHaveBeenCalledBefore(NumberRepoMock.getCount);
+        expect(UserRepoMock.getUserLock).toHaveBeenCalledBefore(NumberRepoMock.create);
         expect(NumberRepoMock.create).toHaveBeenCalledOnce();
       }),
     );
@@ -141,6 +144,8 @@ layer(TestClient.layerTest.pipe(Layer.provide(layerAuth(0))))(
 
         expect(error).toBeInstanceOf(MaxCountReached);
         expect(DatabaseMock.transaction).toHaveBeenCalledOnce();
+        expect(UserRepoMock.getUserLock).toHaveBeenCalledBefore(NumberRepoMock.getCount);
+        expect(NumberRepoMock.create).not.toHaveBeenCalled();
       }),
     );
 

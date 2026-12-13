@@ -6,13 +6,13 @@ import { IdBranded } from "@reactlith-template/db/id-branded";
 
 export class NumberNotFound extends Schema.TaggedError<NumberNotFound>()(
   "NumberNotFound",
-  { numberId: Schema.String },
+  { numberId: IdBranded("number") },
   { httpApiStatus: 404 },
 ) {}
 
 export class MaxCountReached extends Schema.TaggedError<MaxCountReached>()(
   "MaxCountReached",
-  { maxCount: Schema.Finite },
+  { maxCount: Schema.Natural },
   { httpApiStatus: 400 },
 ) {}
 
