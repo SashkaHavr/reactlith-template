@@ -1,6 +1,6 @@
 import { NodeHttpServer } from "@effect/platform-node";
 import { sql } from "drizzle-orm";
-import { Effect, Exit, Layer, Logger, Schema } from "effect";
+import { ConfigProvider, Effect, Exit, Layer, Logger, Schema } from "effect";
 import { FetchHttpClient, HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { OtlpSerialization, OtlpTracer } from "effect/observability";
@@ -69,7 +69,13 @@ const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
 
 const TracingLive = OtlpTracer.layerFromConfig({
   resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "reactlith-template-api" },
-}).pipe(Layer.provide(OtlpSerialization.layerProtobuf), Layer.provide(FetchHttpClient.layer));
+}).pipe(
+  Layer.provide(OtlpSerialization.layerProtobuf),
+  Layer.provide(FetchHttpClient.layer),
+  Layer.provide(
+    ConfigProvider.layerAdd(ConfigProvider.fromUnknown({ OTEL_TRACES_EXPORTER: "otlp" })),
+  ),
+);
 
 export const App = Layer.mergeAll(HttpApiBuilder.layer(Api), HealthRoutes, AuthRoutes).pipe(
   Layer.provide(ApiLive),
