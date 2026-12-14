@@ -8,24 +8,24 @@
     "deps": "vp update -i -r --latest",
     "dev": "turbo dev --env-mode=loose",
     "preview": "turbo preview --env-mode=loose",
-    "postinstall": "effect-tsgo patch --oxlint --tsrs",
+    "postinstall": "effect-tsgo patch --no-typescript --oxlint --tsrs",
     "prepare": "vp hooks enable && if [ -f packages/intl/index.html ] && [ -d packages/intl/node_modules ]; then vpr intl#build; fi"
   },
   "devDependencies": {
-    "@cloudflare/oxlint-config": "0.2.0",
-    "@effect/tsgo": "0.74.1",
-    "@effect/vitest": "4.1.7",
-    "@x18n/cli": "0.1.14",
-    "@x18n/core": "0.1.14",
+    "@cloudflare/oxlint-config": "0.3.0",
+    "@effect/tsgo": "0.78.0",
+    "@effect/vitest": "4.2.1",
+    "@x18n/cli": "0.2.0",
+    "@x18n/core": "0.2.0",
     "effect": "catalog:",
-    "turbo": "2.11.13",
+    "turbo": "2.11.14",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.23.0",
+      "version": "12.29.0",
       "onFail": "download"
     }
   },
