@@ -21,9 +21,9 @@
   "example_updatedAt": "Updated at",
   "example_user": "User",
   "example_works": "Works!",
+  "example_cancel": "Cancel",
   "routeDefault_error": "Something went wrong",
   "routeDefault_notFound": "Not Found",
   "routeDefault_notFoundDescription": "The page you're looking for doesn't exist.",
-  "routeDefault_returnToHomePage": "Return to Home page",
-  "example_cancel": "Cancel"
+  "routeDefault_returnToHomePage": "Return to Home page"
 }

@@ -21,9 +21,9 @@
   "example_updatedAt": "Оновлено",
   "example_user": "Користувач",
   "example_works": "Працює!",
+  "example_cancel": "Скасувати",
   "routeDefault_error": "Щось пішло не так",
   "routeDefault_notFound": "Сторінка, яку ви шукаєте, не існує",
   "routeDefault_notFoundDescription": "Сторінка, яку ви шукаєте, не існує.",
-  "routeDefault_returnToHomePage": "Повернутися на домашню сторінку",
-  "example_cancel": "Скасувати"
+  "routeDefault_returnToHomePage": "Повернутися на домашню сторінку"
 }
