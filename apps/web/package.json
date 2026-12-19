@@ -10,7 +10,7 @@
     "component": "vpx shadcn@latest add"
   },
   "devDependencies": {
-    "@base-ui/react": "1.9.0",
+    "@base-ui/react": "1.10.0",
     "@effect/atom-react": "catalog:",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",

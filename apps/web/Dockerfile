@@ -1,4 +1,4 @@
-FROM ghcr.io/voidzero-dev/vite-plus:1.8.0 AS base
+FROM ghcr.io/voidzero-dev/vite-plus:1.10.0 AS base
 WORKDIR /app
 
 FROM base AS prepare
@@ -13,7 +13,7 @@ COPY --from=prepare --chown=vp:vp /app/out/full/ .
 RUN vpr intl#build
 RUN vpr web#build
 
-FROM node:26.12.0-slim
+FROM node:26.15.1-slim
 WORKDIR /app
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --start-interval=1s \
