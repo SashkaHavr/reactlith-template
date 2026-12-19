@@ -25,7 +25,7 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart(),
     nitro({
-      plugins: ["src/server-shutdown.ts"],
+      serverDir: "./src/nitro",
       output: { dir: "dist" },
       compressPublicAssets: { gzip: true, brotli: true },
       experimental: {

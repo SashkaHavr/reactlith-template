@@ -35,5 +35,11 @@ export function getRouter() {
     },
   });
 
+  if (import.meta.env.SSR) {
+    router.subscribe("onBeforeLoad", () => {
+      router.serverSsr?.onCleanup(() => routerContext.registry.dispose());
+    });
+  }
+
   return router;
 }
