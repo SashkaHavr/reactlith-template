@@ -43,7 +43,7 @@ const AuthRoutes = HttpRouter.use(
   }),
 );
 
-export class NotReady extends Schema.TaggedError<NotReady>()("NotReady", {}) {}
+class NotReady extends Schema.TaggedError<NotReady>()("NotReady", {}) {}
 
 const HealthRoutes = HttpRouter.use(
   Effect.fnUntraced(function* (router) {

@@ -48,8 +48,8 @@ export const numberAtom = Atom.family((id: IdBranded<"number">) =>
   ),
 );
 
-export const addNumberAtom = apiRuntime.fn<Input["create"]["payload"]>()(
-  (payload, get) =>
+export const addNumberAtom = apiRuntime.fn(
+  (payload: Input["create"]["payload"], get) =>
     ApiClient.use((client) => client.numbers.create({ payload })).pipe(
       Effect.tapErrorTag("MaxCountReached", (error) =>
         Effect.sync(() => {
@@ -71,7 +71,7 @@ export const addNumberAtom = apiRuntime.fn<Input["create"]["payload"]>()(
 );
 
 export const updateNumberAtom = Atom.family((id: IdBranded<"number">) =>
-  apiRuntime.fn<Input["update"]["payload"]>()((payload, get) =>
+  apiRuntime.fn((payload: Input["update"]["payload"], get) =>
     ApiClient.use((client) => client.numbers.update({ params: { id }, payload })).pipe(
       Effect.tapError(() =>
         Effect.sync(() => {

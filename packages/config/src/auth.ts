@@ -1,11 +1,10 @@
 import { Config, Context, Effect, Layer, Option, Schema } from "effect";
 
+import { NodeEnv } from "./node-env";
+
 export class AuthConfig extends Context.Service<AuthConfig>()("services/AuthConfig", {
   make: Effect.gen(function* () {
-    const nodeEnv = yield* Config.schema(
-      Schema.Union([Schema.Literal("development"), Schema.StringForLiteralAutocomplete]),
-      "NODE_ENV",
-    ).pipe(Config.option);
+    const nodeEnv = yield* NodeEnv;
 
     return yield* Config.all({
       allowedHosts: Config.Array(Schema.NonEmptyString, ["BETTER", "AUTH", "ALLOWED", "HOSTS"]),
@@ -17,7 +16,7 @@ export class AuthConfig extends Context.Service<AuthConfig>()("services/AuthConf
         "HEADERS",
       ]).pipe(Config.option),
       secret:
-        nodeEnv.valueOrUndefined === "development"
+        nodeEnv === "development"
           ? Config.Redacted("BETTER_AUTH_SECRET").pipe(Config.option)
           : Config.Redacted("BETTER_AUTH_SECRET").pipe(Config.map(Option.some)),
       googleClientId: Config.NonEmptyString("GOOGLE_CLIENT_ID"),
@@ -26,5 +25,5 @@ export class AuthConfig extends Context.Service<AuthConfig>()("services/AuthConf
     });
   }),
 }) {
-  static readonly layer = Layer.effect(this, this.make);
+  static readonly layer = Layer.effect(this, this.make).pipe(Layer.provide(NodeEnv.layer));
 }

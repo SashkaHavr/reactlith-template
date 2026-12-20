@@ -6,15 +6,6 @@ import { NumberNotFound } from "@reactlith-template/api-contract/features/number
 import { Database, schema } from "@reactlith-template/db";
 import type { IdBranded } from "@reactlith-template/db/id-branded";
 
-export interface NumberRow {
-  readonly id: IdBranded<"number">;
-  readonly number: number;
-}
-export type NumberFullRow = NumberRow & {
-  readonly createdAt: Date;
-  readonly updatedAt: Date;
-};
-
 export class NumberRepo extends Context.Service<NumberRepo>()("api/NumberRepo", {
   make: Effect.gen(function* () {
     const db = yield* Database;

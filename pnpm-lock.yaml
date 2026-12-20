@@ -381,18 +381,12 @@ importers:
       '@reactlith-template/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@reactlith-template/config':
-        specifier: workspace:*
-        version: link:../../packages/config
       '@reactlith-template/db':
         specifier: workspace:*
         version: link:../../packages/db
       '@reactlith-template/intl':
         specifier: workspace:*
         version: link:../../packages/intl
-      '@reactlith-template/services':
-        specifier: workspace:*
-        version: link:../../packages/services
       '@reactlith-template/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -420,9 +414,6 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(oxc-transform-react@0.163.0)
-      better-auth:
-        specifier: 'catalog:'
-        version: 1.7.30(@opentelemetry/api@1.9.1)(@tanstack/react-start@1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@electric-sql/pglite@0.6.3)(@opentelemetry/api@1.9.1)(effect@4.2.1)(valibot@1.6.0)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.6(@electric-sql/pglite@0.6.3)(@opentelemetry/api@1.9.1)(effect@4.2.1)(valibot@1.6.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(svelte@5.61.0)(vitest@5.1.2)
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1

@@ -37,4 +37,4 @@ export class Database extends Context.Service<Database>()("db/Database", {
   static readonly layerWithoutDependencies = Layer.effect(this, this.make);
 }
 
-export { relations, schema };
+export { schema };

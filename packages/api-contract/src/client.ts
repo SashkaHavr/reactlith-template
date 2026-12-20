@@ -1,4 +1,4 @@
-import type { HttpApiClient, HttpApiEndpoint } from "effect/http-api";
+import type { HttpApiEndpoint } from "effect/http-api";
 import { HttpApi } from "effect/http-api";
 
 import { ConfigApi } from "#/features/config";
@@ -11,19 +11,11 @@ export class Api extends HttpApi.make("api")
   .middleware(GlobalMiddleware)
   .prefix("/api") {}
 
-export type ApiClient = HttpApiClient.ForApi<typeof Api>;
-
-type ApiGroup = keyof typeof Api.groups;
-type ApiEndpoint<Group extends ApiGroup> = keyof (typeof Api.groups)[Group]["endpoints"];
-type ApiEndpointByIdentifier<
-  Group extends ApiGroup,
-  Endpoint extends ApiEndpoint<Group>,
-> = (typeof Api.groups)[Group]["endpoints"][Endpoint];
+type Groups = typeof Api.groups;
+type Endpoints<Group extends keyof Groups> = Groups[Group]["endpoints"];
 
 export type ApiInput = {
-  [Group in ApiGroup]: {
-    [Endpoint in ApiEndpoint<Group>]: HttpApiEndpoint.Request<
-      ApiEndpointByIdentifier<Group, Endpoint>
-    >;
+  [Group in keyof Groups]: {
+    [Endpoint in keyof Endpoints<Group>]: HttpApiEndpoint.Request<Endpoints<Group>[Endpoint]>;
   };
 };
