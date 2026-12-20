@@ -15,10 +15,10 @@
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "0.3.0",
-    "@effect/tsgo": "0.78.0",
+    "@effect/tsgo": "0.79.0",
     "@effect/vitest": "4.2.1",
-    "@x18n/cli": "0.2.0",
-    "@x18n/core": "0.2.0",
+    "@x18n/cli": "0.3.0",
+    "@x18n/core": "0.3.0",
     "effect": "catalog:",
     "turbo": "2.11.17",
     "vite-plus": "catalog:",

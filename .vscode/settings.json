@@ -33,7 +33,7 @@
     "source.fixAll.oxc": "explicit"
   },
   "js/ts.experimental.useTsgo": true,
-  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk",
+  "js/ts.tsdk.path": "./node_modules/.pnpm/node_modules/tsrs/tsdk",
   "js/ts.tsdk.promptToUseWorkspaceVersion": true,
   "vitest.rootConfig": "vite.config.ts"
 }
