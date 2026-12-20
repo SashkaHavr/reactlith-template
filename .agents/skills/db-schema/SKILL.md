@@ -1,12 +1,11 @@
 ---
 name: db-schema
-description: Use when defining or changing the Drizzle database schema.
+description: PostgreSQL table definitions, foreign keys, relations, and branded database IDs.
 ---
 
-- Define PostgreSQL tables in `packages/db/src/schema/` with `snakeCase.table`.
-- Organize tables into files by domain. Multiple tables in one file are acceptable.
-- For every table, spread `baseTable<"table-name">()` into its columns to add a branded UUIDv7 `id`, `createdAt`, and `updatedAt`.
-- Use the helpers in `packages/db/src/utils/foreign-keys.ts` instead of raw UUID references.
-- Export every schema module from `packages/db/src/schema/index.ts`. Update `packages/db/src/relations.ts` when Drizzle relational queries require the relation.
-- Preserve branded IDs across application boundaries with `IdBranded` from the package's `./id-branded` export.
-- Never run the `push` command.
+**Never run the database `push` command.**
+
+1. Group tables by domain in `schema/`. Define each with `snakeCase.table` and spread `baseTable<"table-name">()` into its columns for a branded UUIDv7 `id`, `createdAt`, and `updatedAt`.
+2. For each foreign key, choose the shared helper matching the relationship's cardinality, nullability, and delete behavior.
+3. Export each schema module from the schema index. Define relations needed by relational queries.
+4. Preserve each table's ID brand across application boundaries. Use `IdBranded("table-name")` for the schema and `IdBranded<"table-name">` for the type.

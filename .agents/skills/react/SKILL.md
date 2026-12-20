@@ -1,43 +1,26 @@
 ---
 name: react
-description: Use when creating or updating React components, creating forms or routes, or using TanStack Router, Start, Query, or Form
+description: React components, routes and loaders, forms, query and mutation atoms, and localized UI text.
 ---
 
-## Client-side React code
+## Components and routes
 
-- Use `cn(...)` from `cn` to compose class names in React components. Use it only for conditional class names, not to split long strings.
-- Always check `src/components/ui/*` for an applicable component before creating one.
-- Base components are created with Base UI primitives and do not have an `asChild` prop. Use the `render` prop instead. Example: `<DialogTrigger render={<Button />}>Click me!</Button>`.
-- Use the components and hooks from `src/components/form.tsx` when building forms.
-  Example:
+- Check `components/ui/` before creating a component. Compose triggers with `render`, e.g. `<DialogTrigger render={<Button />}>…</DialogTrigger>`.
+- Keep route-specific UI and utilities in `routes/<route>/-/`. Put components shared across routes in `components/`.
+- For nested routes, create `routes/<route>/` with `route.tsx` for the layout and `index.tsx` for the index.
+- Use `Link`, `useNavigate`, or the shared `LinkButton` for internal navigation.
+- Use `cn(...)` only for conditional classes. Keep static classes in a single string.
+- Let React Compiler handle routine memoization. Reserve `useMemo` and `useCallback` for cases that require explicit memoization.
+- Use localized messages for all user-facing text. Update every source locale and leave generated files untouched.
 
-```tsx
-const form = useAppForm({
-  defaultValues: { ... },
-  validators: { onSubmit: schema },
-  onSubmit: (data) => { ... },
-});
+## Forms
 
-<form.AppForm>
-  <FormForm>
-    <form.AppField name="someField">
-      {() => (
-        <FormField>
-          <FormFieldLabel>Some Field</FormFieldLabel>
-          <FormInput />
-          <FormFieldError />
-        </FormField>
-      )}
-    </form.AppField>
-    <FormSubmitButton>Submit</FormSubmitButton>
-  </FormForm>
-</form.AppForm>;
-```
+Use `useAppForm` and the shared form components. Wrap `FormForm` in `form.AppForm`. Put each `FormField` inside `form.AppField` with its label, input, and error. Submit with `FormSubmitButton`.
 
-- Always reuse schemas from the backend for form validation.
-- Put route-specific UI, dialogs, components, and utilities in `src/routes/<route>/-/*`.
-- Put reusable components shared across routes in `src/components/*`.
-- The project includes the React Compiler, so you don't need to use `useMemo` or `useCallback`.
-- Use messages from `@reactlith-template/intl/messages` for all user-facing text. Add or update every locale in `packages/intl/messages/*.json`; never edit the generated files in `packages/intl/src`.
-- When creating subroutes, always create a `src/routes/<route>/` folder. Use `src/routes/<route>/index.tsx` for the index route and `src/routes/<route>/route.tsx` for the layout.
-- Use TanStack Router's `Link`, `useNavigate`, or the shared `LinkButton` for internal navigation instead of raw anchors or `window.location`.
+Reuse API contract schemas in `validators.onSubmit` via `Schema.toStandardSchemaV1`. When field values need conversion, compose the conversion with the contract schema and decode the submitted `value` before calling the mutation.
+
+## Queries and mutations
+
+Group query and mutation atoms by feature in `queries/`. Derive mutation inputs from the API contract. After a write, update or refresh every affected list and detail atom.
+
+Preload through the route's atom registry and pass the loader's abort signal to the request. Read the same atom with `useAtomSuspense` in the component.
