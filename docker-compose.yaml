@@ -25,12 +25,13 @@ services:
     restart: "no"
     environment:
       DATABASE_URL: postgresql://postgres@postgres18:5432/postgres
-  web:
+  api:
     build:
       context: .
-      dockerfile: ./apps/web/Dockerfile
+      dockerfile: ./apps/api/Dockerfile
     networks:
       - postgres18
+      - app
     depends_on:
       postgres18:
         condition: service_healthy
@@ -39,6 +40,26 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://postgres@postgres18:5432/postgres
+      BETTER_AUTH_ALLOWED_HOSTS_0:
+      BETTER_AUTH_SECRET:
+      GOOGLE_CLIENT_ID:
+      GOOGLE_CLIENT_SECRET:
+      GOOGLE_EMULATE_URL:
+      OTEL_EXPORTER_OTLP_ENDPOINT:
+      OTEL_SERVICE_NAME:
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile
+    networks:
+      - app
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL:
+      API_URL: http://api:3000
   drizzle-gateway:
     image: ghcr.io/drizzle-team/gateway:latest
     volumes:
@@ -53,6 +74,7 @@ services:
       - STORE_PATH=/app
 
 networks:
+  app:
   postgres18:
 
 volumes:

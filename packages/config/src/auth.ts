@@ -22,6 +22,7 @@ export class AuthConfig extends Context.Service<AuthConfig>()("services/AuthConf
       googleClientId: Config.NonEmptyString("GOOGLE_CLIENT_ID"),
       googleClientSecret: Config.Redacted("GOOGLE_CLIENT_SECRET"),
       googleEmulateUrl: Config.URL("GOOGLE_EMULATE_URL").pipe(Config.option),
+      googleEmulateInternalUrl: Config.URL("GOOGLE_EMULATE_INTERNAL_URL").pipe(Config.option),
     });
   }),
 }) {

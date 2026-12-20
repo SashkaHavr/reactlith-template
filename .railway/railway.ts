@@ -79,9 +79,9 @@ export default defineRailway(async () =>
     const db = postgres("db", { region });
     db.networking = { tcpProxies: { "5432": {} } };
 
-    const web = service("web", {
+    const app = {
       source: {
-        type: "github",
+        type: "github" as const,
         repo: github.repo || source?.repo,
         branch: github.headRef || github.refName || source?.branch,
         checkSuites: true,
@@ -91,38 +91,57 @@ export default defineRailway(async () =>
         limitOverride: { containers: { cpu: 2, memoryBytes: 2 * RAM_GB } },
         sleepApplication: true,
       },
+      tracing: {
+        autoInstrumentation: false,
+        enabled: true,
+      },
+    };
+    const api = service("api", {
+      ...app,
       build: {
         builder: "DOCKERFILE",
-        dockerfilePath: "/apps/web/Dockerfile",
+        dockerfilePath: "/apps/api/Dockerfile",
       },
       healthcheckPath: "/api/health/ready",
       healthcheckTimeout: 10,
       env: {
-        PUBLIC_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
         PORT: "3000",
-        BETTER_AUTH_ALLOWED_HOSTS: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+        BETTER_AUTH_ALLOWED_HOSTS: "https://${{web.RAILWAY_PUBLIC_DOMAIN}}",
         BETTER_AUTH_IP_ADDRESS_HEADERS: "X-Real-IP",
         BETTER_AUTH_SECRET: yield* preserveOrGenerate(config, {
-          service: "web",
+          service: "api",
           variable: "BETTER_AUTH_SECRET",
         }),
         DATABASE_URL: db.env.DATABASE_URL,
         GOOGLE_CLIENT_ID: yield* preserveOrUsePreviewSecret(config, {
-          service: "web",
+          service: "api",
           variable: "GOOGLE_CLIENT_ID",
         }),
         GOOGLE_CLIENT_SECRET: yield* preserveOrUsePreviewSecret(config, {
-          service: "web",
+          service: "api",
           variable: "GOOGLE_CLIENT_SECRET",
         }),
         GOOGLE_EMULATE_URL: yield* preserveOrUsePreviewSecret(config, {
-          service: "web",
+          service: "api",
           variable: "GOOGLE_EMULATE_URL",
         }),
       },
-      tracing: {
-        autoInstrumentation: false,
-        enabled: true,
+    });
+
+    const web = service("web", {
+      ...app,
+      build: {
+        builder: "DOCKERFILE",
+        dockerfilePath: "/apps/web/Dockerfile",
+      },
+      healthcheckPath: "/health",
+      healthcheckTimeout: 10,
+      env: {
+        PUBLIC_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+        API_URL: "http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}",
+        API_WAKEUP_ENABLED: String(app.deploy.sleepApplication),
+        API_WAKEUP_IDLE_THRESHOLD: "9 minutes",
+        PORT: "3000",
       },
     });
 
@@ -150,7 +169,7 @@ export default defineRailway(async () =>
     });
 
     return project("reactlith-template", {
-      resources: [db, web, drizzleGateway, drizzleGatewayVolume],
+      resources: [db, web, api, drizzleGateway, drizzleGatewayVolume],
     });
   }).pipe(
     Effect.provide([NodeServices.layer, SecureRandom.layerWebCrypto]),

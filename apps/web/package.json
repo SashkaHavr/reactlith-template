@@ -6,7 +6,8 @@
     "dev": "portless",
     "dev:app": "vp dev",
     "build": "vp build",
-    "preview": "vp preview",
+    "preview": "portless run node --env-file=.env.development dist/server/index.mjs",
+    "start": "node dist/server/index.mjs",
     "component": "vpx shadcn@latest add"
   },
   "devDependencies": {
@@ -14,7 +15,6 @@
     "@effect/atom-react": "catalog:",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
-    "@reactlith-template/api": "workspace:*",
     "@reactlith-template/api-contract": "workspace:*",
     "@reactlith-template/auth": "workspace:*",
     "@reactlith-template/db": "workspace:*",

@@ -155,8 +155,8 @@ const deploy = Effect.gen(function* () {
     }),
   );
   const requiredVariables = {
-    web: [
-      "PUBLIC_URL",
+    web: ["PUBLIC_URL", "API_URL"],
+    api: [
       "BETTER_AUTH_ALLOWED_HOSTS",
       "BETTER_AUTH_SECRET",
       "DATABASE_URL",

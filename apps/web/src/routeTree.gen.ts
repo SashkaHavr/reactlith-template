@@ -13,7 +13,6 @@ import { Route as LayoutRouteRouteImport } from './routes/_layout/route'
 import { Route as apiHealthRouteImport } from './routes/(api)/health'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutNumbersRouteRouteImport } from './routes/_layout/numbers/route'
-import { Route as apiApiSplatRouteImport } from './routes/(api)/api.$'
 import { Route as apiIngestLogsRouteImport } from './routes/(api)/ingest.logs'
 import { Route as LayoutNumbersIndexRouteImport } from './routes/_layout/numbers/index'
 import { Route as LayoutNumbersNumberIdRouteImport } from './routes/_layout/numbers/$numberId'
@@ -37,11 +36,6 @@ const LayoutNumbersRouteRoute = LayoutNumbersRouteRouteImport.update({
   path: '/numbers',
   getParentRoute: () => LayoutRouteRoute,
 } as any)
-const apiApiSplatRoute = apiApiSplatRouteImport.update({
-  id: '/(api)/api/$',
-  path: '/api/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const apiIngestLogsRoute = apiIngestLogsRouteImport.update({
   id: '/(api)/ingest/logs',
   path: '/ingest/logs',
@@ -62,7 +56,6 @@ export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
   '/numbers': typeof LayoutNumbersRouteRouteWithChildren
   '/health': typeof apiHealthRoute
-  '/api/$': typeof apiApiSplatRoute
   '/ingest/logs': typeof apiIngestLogsRoute
   '/numbers/$numberId': typeof LayoutNumbersNumberIdRoute
   '/numbers/': typeof LayoutNumbersIndexRoute
@@ -70,7 +63,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/health': typeof apiHealthRoute
   '/': typeof LayoutIndexRoute
-  '/api/$': typeof apiApiSplatRoute
   '/ingest/logs': typeof apiIngestLogsRoute
   '/numbers/$numberId': typeof LayoutNumbersNumberIdRoute
   '/numbers': typeof LayoutNumbersIndexRoute
@@ -81,7 +73,6 @@ export interface FileRoutesById {
   '/_layout/numbers': typeof LayoutNumbersRouteRouteWithChildren
   '/(api)/health': typeof apiHealthRoute
   '/_layout/': typeof LayoutIndexRoute
-  '/(api)/api/$': typeof apiApiSplatRoute
   '/(api)/ingest/logs': typeof apiIngestLogsRoute
   '/_layout/numbers/$numberId': typeof LayoutNumbersNumberIdRoute
   '/_layout/numbers/': typeof LayoutNumbersIndexRoute
@@ -92,25 +83,17 @@ export interface FileRouteTypes {
     | '/'
     | '/numbers'
     | '/health'
-    | '/api/$'
     | '/ingest/logs'
     | '/numbers/$numberId'
     | '/numbers/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/health'
-    | '/'
-    | '/api/$'
-    | '/ingest/logs'
-    | '/numbers/$numberId'
-    | '/numbers'
+  to: '/health' | '/' | '/ingest/logs' | '/numbers/$numberId' | '/numbers'
   id:
     | '__root__'
     | '/_layout'
     | '/_layout/numbers'
     | '/(api)/health'
     | '/_layout/'
-    | '/(api)/api/$'
     | '/(api)/ingest/logs'
     | '/_layout/numbers/$numberId'
     | '/_layout/numbers/'
@@ -119,7 +102,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   LayoutRouteRoute: typeof LayoutRouteRouteWithChildren
   apiHealthRoute: typeof apiHealthRoute
-  apiApiSplatRoute: typeof apiApiSplatRoute
   apiIngestLogsRoute: typeof apiIngestLogsRoute
 }
 
@@ -152,13 +134,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/numbers'
       preLoaderRoute: typeof LayoutNumbersRouteRouteImport
       parentRoute: typeof LayoutRouteRoute
-    }
-    '/(api)/api/$': {
-      id: '/(api)/api/$'
-      path: '/api/$'
-      fullPath: '/api/$'
-      preLoaderRoute: typeof apiApiSplatRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/(api)/ingest/logs': {
       id: '/(api)/ingest/logs'
@@ -214,7 +189,6 @@ const LayoutRouteRouteWithChildren = LayoutRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   LayoutRouteRoute: LayoutRouteRouteWithChildren,
   apiHealthRoute: apiHealthRoute,
-  apiApiSplatRoute: apiApiSplatRoute,
   apiIngestLogsRoute: apiIngestLogsRoute,
 }
 export const routeTree = rootRouteImport

@@ -372,9 +372,6 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: 5.3.1
         version: 5.3.1
-      '@reactlith-template/api':
-        specifier: workspace:*
-        version: link:../api
       '@reactlith-template/api-contract':
         specifier: workspace:*
         version: link:../../packages/api-contract

@@ -5,6 +5,13 @@
   "imports": {
     "#/*": "./src/*.ts"
   },
+  "scripts": {
+    "dev": "portless",
+    "dev:app": "vp pack src/main.ts --watch --on-success 'node --env-file=.env.development dist/main.mjs'",
+    "build": "vp pack src/main.ts",
+    "preview": "portless run node --env-file=.env.development dist/main.mjs",
+    "start": "node dist/main.mjs"
+  },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@reactlith-template/api-contract": "workspace:*",
@@ -18,5 +25,9 @@
     "effect": "catalog:",
     "evlog": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "portless": {
+    "name": "api.reactlith-template",
+    "script": "dev:app"
   }
 }

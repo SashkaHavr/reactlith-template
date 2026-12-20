@@ -1,0 +1,42 @@
+name: reactlith-template-staging
+
+services:
+  api:
+    ports:
+      - "127.0.0.1::3000"
+    networks:
+      - emulate
+    environment:
+      BETTER_AUTH_ALLOWED_HOSTS_0: https://web.${COMPOSE_PROJECT_NAME}.localhost
+      BETTER_AUTH_ALLOWED_HOSTS_1: https://api.${COMPOSE_PROJECT_NAME}.localhost
+      BETTER_AUTH_SECRET: local-compose-only-${COMPOSE_PROJECT_NAME}
+      GOOGLE_CLIENT_ID: my-client-id.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: GOCSPX-secret
+      GOOGLE_EMULATE_URL: https://emulate.localhost
+      GOOGLE_EMULATE_INTERNAL_URL: http://emulate
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://maple:4318
+      OTEL_SERVICE_NAME: ${COMPOSE_PROJECT_NAME}-api
+  web:
+    ports:
+      - "127.0.0.1::3000"
+    environment:
+      PUBLIC_URL: https://web.${COMPOSE_PROJECT_NAME}.localhost
+  drizzle-gateway:
+    labels:
+      portless.name: db
+    ports:
+      - "127.0.0.1::4983"
+    environment:
+      PORT: "4983"
+      DATABASE_URL: postgresql://postgres@postgres18:5432/postgres
+
+networks:
+  emulate:
+    external: true
+    name: emulate-setup_default
+
+volumes:
+  postgres18:
+    name: ${COMPOSE_PROJECT_NAME}-postgres18
+  drizzle-gateway:
+    name: ${COMPOSE_PROJECT_NAME}-drizzle-gateway

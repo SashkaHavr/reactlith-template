@@ -1,4 +1,3 @@
-import { NodeHttpServer } from "@effect/platform-node";
 import { sql } from "drizzle-orm";
 import { ConfigProvider, Effect, Exit, Layer, Logger, Schema } from "effect";
 import { FetchHttpClient, HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
@@ -20,7 +19,6 @@ import { AuthConfig } from "@reactlith-template/config/auth";
 import { Database } from "@reactlith-template/db";
 import { StructuredLogger } from "@reactlith-template/services/structured-logger";
 
-const config = Effect.runSync(ApiConfig.make);
 const evlogConfig = defineEvlog({
   routes: {
     "/api/**": { service: "api" },
@@ -67,9 +65,16 @@ const ApiLive = Layer.mergeAll(ConfigApiLive, NumbersApiLiveWithServices).pipe(
   Layer.provideMerge(GlobalMiddlewareLive),
 );
 
-const TracingLive = OtlpTracer.layerFromConfig({
-  resource: { serviceName: config.otelServiceName.valueOrUndefined ?? "reactlith-template-api" },
-}).pipe(
+const TracingLive = Layer.unwrap(
+  Effect.gen(function* () {
+    const config = yield* ApiConfig;
+    return OtlpTracer.layerFromConfig({
+      resource: {
+        serviceName: config.otelServiceName.valueOrUndefined ?? "reactlith-template-api",
+      },
+    });
+  }),
+).pipe(
   Layer.provide(OtlpSerialization.layerProtobuf),
   Layer.provide(FetchHttpClient.layer),
   Layer.provide(
@@ -86,6 +91,5 @@ export const App = Layer.mergeAll(HttpApiBuilder.layer(Api), HealthRoutes, AuthR
   Layer.provide(BetterAuth.layer),
   Layer.provide(AuthConfig.layer),
   Layer.provide(StructuredLogger.layer),
-  Layer.provide(NodeHttpServer.layerHttpServices),
   Layer.provide(Logger.layer([Logger.tracerLogger])),
 );
