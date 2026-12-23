@@ -1,14 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-sans: var(--font-sans);
   --font-heading: var(--font-heading);
-  --font-mono: var(--font-mono);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -122,8 +120,7 @@
 
 :root {
   --font-sans: "Geist Variable", sans-serif;
-  --font-heading: "Geist Mono Variable", monospace;
-  --font-mono: "Geist Mono Variable", monospace;
+  --font-heading: var(--font-sans);
   --radius: 0.625rem;
   --background: var(--color-white);
   --theme-color: var(--color-white);

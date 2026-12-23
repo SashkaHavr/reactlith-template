@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+import geistCyrillicNormal from "@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url";
+import geistLatinNormal from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { AtomRegistry } from "effect/reactivity";
@@ -52,6 +54,13 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { title: "reactlith-template" },
     ],
     links: [
+      ...[geistLatinNormal, ...(getLocale() === "uk" ? [geistCyrillicNormal] : [])].map((href) => ({
+        rel: "preload",
+        href,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous" as const,
+      })),
       { rel: "stylesheet", href: indexCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
