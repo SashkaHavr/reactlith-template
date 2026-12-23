@@ -1,5 +1,8 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "example_updateNumberValue": "Оновити число {value}",
+  "example_deleteNumberValue": "Видалити число {value}",
+  "example_viewNumberValue": "Переглянути деталі числа {value}",
   "example_addCustomNumber": "Додати власне число",
   "example_addNumber": "Додати число",
   "example_backToNumbers": "Назад до чисел",
@@ -10,6 +13,7 @@
   "example_timeNow": "Час зараз",
   "example_signInWithGoogle": "Увійти з Google",
   "example_logout": "Вийти",
+  "example_language": "Мова",
   "example_lightMode": "Світла тема",
   "example_maxNumberCountReached": "Досягнуто максимальної кількості чисел",
   "example_maxNumberCountReachedDescription": "Можна додати не більше {maxCount} чисел.",

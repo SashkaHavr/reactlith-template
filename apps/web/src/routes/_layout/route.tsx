@@ -64,7 +64,7 @@ function LocaleSwitcher() {
         }
       }}
     >
-      <SelectTrigger className="w-fit">
+      <SelectTrigger aria-label={m.example_language()} className="w-fit">
         <span>{localeToString[getLocale()]}</span>
       </SelectTrigger>
       <SelectContent>
@@ -110,7 +110,9 @@ function RouteComponent() {
           </p>
         </div>
       </div>
-      <Outlet />
+      <main className="flex w-full flex-col items-center">
+        <Outlet />
+      </main>
     </div>
   );
 }
